@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Pengajar Kelompok — Portal Generus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+
+  <!-- Topbar Solid -->
+  <header class="bg-blue-900 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-teal-600 text-white">PENGAJAR KELOMPOK</span>
+          <span id="badgeKelompok" class="text-xs font-semibold text-amber-300">Memuat...</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">Portal Generus</h1>
+        <p class="text-xs text-teal-200">PPG Wonogiri Timur 1</p>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <input type="date" id="tanggalKbm"
+          class="bg-blue-950 text-white border border-blue-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-400" />
+        <button id="btnLogout"
+          class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Ringkasan Bulanan Kelompok -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jumlah Generus Aktif</p>
+        <p id="statJumlahGenerus" class="text-2xl font-extrabold text-blue-900 mt-1">0</p>
+        <p id="statDesaInfo" class="text-xs text-slate-500 mt-1">-</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Persentase Kehadiran (Bulan Ini)</p>
+        <p id="statPersenHadir" class="text-2xl font-extrabold text-teal-700 mt-1">0%</p>
+        <p id="statRincianHadir" class="text-xs text-slate-500 mt-1">H: 0 | I: 0 | S: 0 | A: 0</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Capaian Materi Wajib (Kel. 1 & 2)</p>
+        <p id="statPersenMateri" class="text-2xl font-extrabold text-amber-600 mt-1">0%</p>
+        <p id="statPeriodeAktif" class="text-xs text-slate-500 mt-1">Periode: -</p>
+      </div>
+    </section>
+
+    <!-- Tab Navigasi -->
+    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+      <button data-tab="input" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-900 text-white transition">
+        Input Penilaian & Absensi
+      </button>
+      <button data-tab="rekap" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        Rekap Bulanan Generus & Kelompok
+      </button>
+      <button data-tab="catatan" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        Catatan Guru Generus
+      </button>
+    </div>
+
+    <div id="notifikasiGlobal" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+
+    <!-- PANEL 1: INPUT PENILAIAN -->
+    <section id="panel-input" class="space-y-5">
+      <!-- Pilih Generus -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Pilih Generus / Santri
+            </label>
+            <select id="pilihGenerus"
+              class="w-full rounded-xl border-2 border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-600">
+              <option value="">Memuat daftar generus...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Jenjang & Kelas Otomatis
+            </label>
+            <div id="infoJenjangKelas" class="w-full rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-sm font-bold text-blue-900">
+              -
+            </div>
+          </div>
+        </div>
+
+        <!-- Absensi Hari Ini -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-slate-800">Kehadiran Generus Hari Ini</p>
+            <p class="text-xs text-slate-500">Pilih H (Hadir), I (Izin), S (Sakit), atau A (Alpa).</p>
+          </div>
+          <div class="flex items-center gap-2" id="groupAbsensi">
+            <button type="button" data-hadir="H" class="hadir-btn px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-teal-600 bg-teal-600 text-white transition">H - Hadir</button>
+            <button type="button" data-hadir="I" class="hadir-btn px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-white text-slate-700 hover:border-blue-800 transition">I - Izin</button>
+            <button type="button" data-hadir="S" class="hadir-btn px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-white text-slate-700 hover:border-blue-800 transition">S - Sakit</button>
+            <button type="button" data-hadir="A" class="hadir-btn px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-white text-slate-700 hover:border-amber-600 transition">A - Alpa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab Kelompok Materi (1, 2, 3) -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-subtab="kel1" class="subtab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white shadow-sm">
+          Kelompok Materi 1 (BTA & Hafalan — A/B)
+        </button>
+        <button type="button" data-subtab="kel2" class="subtab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300 hover:border-teal-600">
+          Kelompok Materi 2 (Makna, Keilmuan, Ibadah, Kemandirian, 29 Karakter)
+        </button>
+        <button type="button" data-subtab="kel3" class="subtab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300 hover:border-amber-500">
+          Kelompok Materi 3 (Ekstrakurikuler — Opsional)
+        </button>
+      </div>
+
+      <!-- Daftar Materi Sesuai Jenjang, Kelas & Bulan -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 id="judulSubtabMateri" class="text-base font-extrabold text-blue-950">Kelompok Materi 1</h2>
+            <p id="deskripsiSubtabMateri" class="text-xs text-slate-500">
+              Materi BTA (Tilawati, Al-Qur'an, Tajwid), Hafalan Al-Qur'an, dan Hafalan Do'a & Dalil. Nilai A = Lulus, B = Belum Lulus.
+            </p>
+          </div>
+          <span id="badgeJumlahMateri" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 Materi</span>
+        </div>
+
+        <div id="daftarMateriContainer" class="space-y-3">
+          <p class="text-sm text-slate-500">Pilih generus terlebih dahulu untuk menampilkan materi sesuai jenjang, kelas, dan bulan.</p>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+          <button type="button" id="btnSimpanPenilaian"
+            class="px-6 py-3 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-bold text-sm shadow transition">
+            Simpan Absensi & Penilaian Hari Ini
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: REKAP BULANAN -->
+    <section id="panel-rekap" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-blue-950">Rekap Kehadiran & Capaian Materi Bulanan</h2>
+            <p class="text-xs text-slate-500">Menampilkan persentase kehadiran serta capaian materi per generus dan kumulatif kelompok.</p>
+          </div>
+          <input type="month" id="filterBulanRekap"
+            class="rounded-xl border-2 border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-3 font-bold">Nama Generus</th>
+                <th class="p-3 font-bold">Jenjang / Kelas</th>
+                <th class="p-3 font-bold">H / I / S / A</th>
+                <th class="p-3 font-bold">% Hadir</th>
+                <th class="p-3 font-bold">% Capaian Materi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRekapGenerus" class="divide-y divide-slate-100">
+              <tr><td colspan="5" class="p-4 text-center text-slate-500">Memuat rekap...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: CATATAN GURU GENERUS -->
+    <section id="panel-catatan" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h2 class="text-base font-extrabold text-blue-950 mb-1">Catatan Guru Generus</h2>
+        <p class="text-xs text-slate-500 mb-4">Tuliskan catatan KBM, perkembangan generus, atau laporan untuk tingkat Desa dan Bidang Kurikulum.</p>
+
+        <form id="formCatatanGuru" class="space-y-3">
+          <textarea id="isiCatatanGuru" rows="3" required
+            placeholder="Contoh: Kehadiran lancar, beberapa generus kelas 2 SD masih mengulang bacaan Tilawati..."
+            class="w-full rounded-xl border-2 border-slate-300 p-3 text-sm focus:outline-none focus:border-teal-600"></textarea>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm transition">
+            Kirim Catatan
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Riwayat Catatan & Masukan</h3>
+          <div id="listCatatanGuru" class="space-y-2.5 text-xs sm:text-sm">
+            <p class="text-slate-500">Memuat catatan...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://dujusiauekyiamcdgfdq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-qsTzNw9Am-DBhHEW4bOcA_42YCdlwI';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const sessionRaw = sessionStorage.getItem('portal_generus_user');
+    if (!sessionRaw) {
+      window.location.href = 'index.html';
+    }
+    const user = JSON.parse(sessionRaw || '{}');
+    if (user.role !== 'kelompok') {
+      window.location.href = 'index.html';
+    }
+
+    let daftarGenerus = [];
+    let daftarMateri = [];
+    let nilaiDraft = {}; // { materi_id: { nilai_huruf, status_capaian } }
+    let statusHadirDipilih = 'H';
+    let subtabAktif = 'kel1';
+
+    const tanggalInput = document.getElementById('tanggalKbm');
+    const bulanRekapInput = document.getElementById('filterBulanRekap');
+    const pilihGenerusEl = document.getElementById('pilihGenerus');
+    const notifEl = document.getElementById('notifikasiGlobal');
+
+    // Set tanggal hari ini (WIB) & bulan rekap
+    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    tanggalInput.value = todayStr;
+    bulanRekapInput.value = todayStr.slice(0, 7);
+
+    document.getElementById('badgeKelompok').textContent = `${user.kelompok_nama || 'Kelompok'} • ${user.desa_nama || ''}`;
+    document.getElementById('statDesaInfo').textContent = `${user.desa_nama || '-'} • ${user.kelompok_nama || '-'}`;
+    document.getElementById('statPeriodeAktif').textContent = `Periode: ${todayStr.slice(0, 7)}`;
+
+    function showNotif(msg, type = 'success') {
+      notifEl.textContent = msg;
+      notifEl.className = 'p-4 rounded-xl text-sm font-semibold block ' + (
+        type === 'success'
+          ? 'bg-teal-50 text-teal-800 border border-teal-200'
+          : 'bg-red-50 text-red-700 border border-red-200'
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Navigasi Tab Utama
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+        });
+        btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-900 text-white transition';
+
+        const target = btn.dataset.tab;
+        ['input', 'rekap', 'catatan'].forEach(name => {
+          document.getElementById(`panel-${name}`).classList.toggle('hidden', name !== target);
+        });
+
+        if (target === 'rekap') muatRekapBulanan();
+        if (target === 'catatan') muatCatatan();
+      });
+    });
+
+    // Navigasi Sub-tab Kelompok Materi (1, 2, 3)
+    const infoSubtab = {
+      kel1: {
+        kode: '1',
+        judul: 'Kelompok Materi 1 — Rutin / Harian',
+        desc: "BTA (Tilawati, Al-Qur'an, Tajwid), Hafalan Al-Qur'an, dan Hafalan Do'a & Dalil. Nilai A = Lulus, B = Belum Lulus."
+      },
+      kel2: {
+        kode: '2',
+        judul: 'Kelompok Materi 2 — Penyampaian & Praktik Berkala',
+        desc: "Makna Al-Qur'an & Al-Hadits, Keilmuan & Kefahaman, Praktik Ibadah, Praktik Kemandirian, dan Praktik 29 Karakter."
+      },
+      kel3: {
+        kode: '3',
+        judul: 'Kelompok Materi 3 — Ekstrakurikuler (Tidak Wajib)',
+        desc: "Kegiatan ekstrakurikuler opsional sesuai ketersediaan dan program kelompok."
+      }
+    };
+
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        subtabAktif = btn.dataset.subtab;
+        document.querySelectorAll('.subtab-btn').forEach(b => {
+          b.className = 'subtab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300 hover:border-teal-600';
+        });
+        btn.className = 'subtab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white shadow-sm';
+
+        const meta = infoSubtab[subtabAktif];
+        document.getElementById('judulSubtabMateri').textContent = meta.judul;
+        document.getElementById('deskripsiSubtabMateri').textContent = meta.desc;
+        renderDaftarMateri();
+      });
+    });
+
+    // Tombol Absensi
+    document.querySelectorAll('.hadir-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        statusHadirDipilih = btn.dataset.hadir;
+        document.querySelectorAll('.hadir-btn').forEach(b => {
+          b.className = 'hadir-btn px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-white text-slate-700 hover:border-blue-800 transition';
+        });
+        btn.className = 'hadir-btn px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-teal-600 bg-teal-600 text-white transition';
+      });
+    });
+
+    async function muatDataAwal() {
+      const { data: genData, error: genErr } = await db
+        .from('generus')
+        .select('*')
+        .eq('kelompok_nama', user.kelompok_nama)
+        .eq('aktif', true)
+        .order('nama_lengkap');
+
+      if (genErr) {
+        showNotif('Gagal memuat data generus: ' + genErr.message, 'error');
+        return;
+      }
+
+      daftarGenerus = genData || [];
+      document.getElementById('statJumlahGenerus').textContent = daftarGenerus.length;
+
+      pilihGenerusEl.innerHTML = daftarGenerus.length
+        ? daftarGenerus.map(g => `<option value="${g.id}">${g.nama_lengkap} (${g.jenjang} - ${g.kelas})</option>`).join('')
+        : '<option value="">Belum ada data generus di kelompok ini</option>';
+
+      const periode = tanggalInput.value.slice(0, 7);
+      const { data: matData, error: matErr } = await db
+        .from('master_materi')
+        .select('*')
+        .eq('periode_bulan', periode)
+        .eq('aktif', true);
+
+      if (matErr) {
+        showNotif('Gagal memuat master materi: ' + matErr.message, 'error');
+        return;
+      }
+
+      daftarMateri = matData || [];
+      if (daftarGenerus.length > 0) {
+        await muatDataGenerusTerpilih();
+      }
+      await muatRingkasanAtas();
+    }
+
+    async function muatDataGenerusTerpilih() {
+      const genId = pilihGenerusEl.value;
+      const g = daftarGenerus.find(item => item.id === genId);
+      nilaiDraft = {};
+
+      if (!g) {
+        document.getElementById('infoJenjangKelas').textContent = '-';
+        renderDaftarMateri();
+        return;
+      }
+
+      document.getElementById('infoJenjangKelas').textContent = `${g.jenjang} • ${g.kelas}`;
+
+      // Ambil absensi tanggal terpilih jika sudah ada
+      const { data: absData } = await db
+        .from('absensi_harian')
+        .select('status_hadir')
+        .eq('generus_id', g.id)
+        .eq('tanggal', tanggalInput.value)
+        .maybeSingle();
+
+      if (absData?.status_hadir) {
+        statusHadirDipilih = absData.status_hadir;
+        document.querySelectorAll('.hadir-btn').forEach(b => {
+          const aktif = b.dataset.hadir === statusHadirDipilih;
+          b.className = aktif
+            ? 'hadir-btn px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-teal-600 bg-teal-600 text-white transition'
+            : 'hadir-btn px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-white text-slate-700 hover:border-blue-800 transition';
+        });
+      }
+
+      // Ambil nilai yang sudah tersimpan pada tanggal terpilih
+      const { data: penData } = await db
+        .from('penilaian_materi')
+        .select('materi_id, nilai_huruf, status_capaian')
+        .eq('generus_id', g.id)
+        .eq('tanggal', tanggalInput.value);
+
+      (penData || []).forEach(item => {
+        nilaiDraft[item.materi_id] = {
+          nilai_huruf: item.nilai_huruf,
+          status_capaian: item.status_capaian
+        };
+      });
+
+      renderDaftarMateri();
+    }
+
+    function renderDaftarMateri() {
+      const container = document.getElementById('daftarMateriContainer');
+      const badgeEl = document.getElementById('badgeJumlahMateri');
+      const genId = pilihGenerusEl.value;
+      const g = daftarGenerus.find(item => item.id === genId);
+
+      if (!g) {
+        badgeEl.textContent = '0 Materi';
+        container.innerHTML = '<p class="text-sm text-slate-500">Pilih generus terlebih dahulu.</p>';
+        return;
+      }
+
+      const kodeKel = infoSubtab[subtabAktif].kode;
+      const cocok = daftarMateri.filter(m =>
+        m.kelompok_materi === kodeKel &&
+        m.jenjang === g.jenjang &&
+        m.kelas === g.kelas
+      );
+
+      badgeEl.textContent = `${cocok.length} Materi`;
+
+      if (!cocok.length) {
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+            Belum ada materi untuk <b>${g.jenjang} - ${g.kelas}</b> pada kelompok materi ini di periode <b>${tanggalInput.value.slice(0, 7)}</b>.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = cocok.map(m => {
+        const draft = nilaiDraft[m.id] || {};
+        const isNilaiHuruf = ['BTA', 'Hafalan Al-Quran', 'Hafalan Doa & Dalil'].includes(m.kategori);
+
+        if (isNilaiHuruf) {
+          const valA = draft.nilai_huruf === 'A';
+          const valB = draft.nilai_huruf === 'B';
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900">${m.kategori}</span>
+                <p class="text-sm font-bold text-slate-800 mt-1">${m.judul_materi}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="setDraftHuruf('${m.id}', 'A')"
+                  class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 ${valA ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-300 text-slate-700'}">
+                  A (Lulus)
+                </button>
+                <button type="button" onclick="setDraftHuruf('${m.id}', 'B')"
+                  class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 ${valB ? 'bg-amber-500 border-amber-500 text-slate-950' : 'bg-white border-slate-300 text-slate-700'}">
+                  B (Belum Lulus)
+                </button>
+              </div>
+            </div>`;
+        }
+
+        const checked = draft.status_capaian === 'Tercapai';
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900">${m.kategori}</span>
+              <p class="text-sm font-bold text-slate-800 mt-1">${m.judul_materi}</p>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="setDraftCentang('${m.id}', this.checked)"
+                class="w-5 h-5 accent-teal-600 rounded" />
+              <span class="text-xs sm:text-sm font-bold text-slate-700">Sudah Disampaikan / Terpraktikkan</span>
+            </label>
+          </div>`;
+      }).join('');
+    }
+
+    window.setDraftHuruf = function(materiId, huruf) {
+      nilaiDraft[materiId] = {
+        ...(nilaiDraft[materiId] || {}),
+        nilai_huruf: huruf,
+        status_capaian: huruf === 'A' ? 'Tercapai' : 'Belum'
+      };
+      renderDaftarMateri();
+    };
+
+    window.setDraftCentang = function(materiId, isChecked) {
+      nilaiDraft[materiId] = {
+        ...(nilaiDraft[materiId] || {}),
+        nilai_huruf: null,
+        status_capaian: isChecked ? 'Tercapai' : 'Belum'
+      };
+    };
+
+    document.getElementById('btnSimpanPenilaian').addEventListener('click', async () => {
+      const genId = pilihGenerusEl.value;
+      const g = daftarGenerus.find(item => item.id === genId);
+      if (!g) return;
+
+      const tgl = tanggalInput.value;
+      const periode = tgl.slice(0, 7);
+
+      const { error: absErr } = await db
+        .from('absensi_harian')
+        .upsert({
+          tanggal: tgl,
+          periode_bulan: periode,
+          generus_id: g.id,
+          desa_nama: g.desa_nama,
+          kelompok_nama: g.kelompok_nama,
+          status_hadir: statusHadirDipilih
+        }, { onConflict: 'tanggal,generus_id' });
+
+      if (absErr) {
+        showNotif('Gagal menyimpan absensi: ' + absErr.message, 'error');
+        return;
+      }
+
+      const rowsPenilaian = Object.entries(nilaiDraft).map(([materiId, val]) => ({
+        tanggal: tgl,
+        periode_bulan: periode,
+        generus_id: g.id,
+        materi_id: materiId,
+        desa_nama: g.desa_nama,
+        kelompok_nama: g.kelompok_nama,
+        nilai_huruf: val.nilai_huruf || null,
+        status_capaian: val.status_capaian || 'Belum',
+        updated_at: new Date().toISOString()
+      }));
+
+      if (rowsPenilaian.length > 0) {
+        const { error: penErr } = await db
+          .from('penilaian_materi')
+          .upsert(rowsPenilaian, { onConflict: 'tanggal,generus_id,materi_id' });
+
+        if (penErr) {
+          showNotif('Gagal menyimpan penilaian materi: ' + penErr.message, 'error');
+          return;
+        }
+      }
+
+      showNotif(`Data absensi dan penilaian ${g.nama_lengkap} tanggal ${tgl} berhasil disimpan.`);
+      await muatRingkasanAtas();
+    });
+
+    async function muatRingkasanAtas() {
+      const periode = tanggalInput.value.slice(0, 7);
+      document.getElementById('statPeriodeAktif').textContent = `Periode: ${periode}`;
+
+      const { data: absList } = await db
+        .from('absensi_harian')
+        .select('status_hadir')
+        .eq('kelompok_nama', user.kelompok_nama)
+        .eq('periode_bulan', periode);
+
+      let h = 0, i = 0, s = 0, a = 0;
+      (absList || []).forEach(r => {
+        if (r.status_hadir === 'H') h++;
+        else if (r.status_hadir === 'I') i++;
+        else if (r.status_hadir === 'S') s++;
+        else if (r.status_hadir === 'A') a++;
+      });
+
+      const totalAbs = h + i + s + a;
+      const persenHadir = totalAbs ? Math.round((h / totalAbs) * 100) : 0;
+      document.getElementById('statPersenHadir').textContent = `${persenHadir}%`;
+      document.getElementById('statRincianHadir').textContent = `H: ${h} | I: ${i} | S: ${s} | A: ${a}`;
+
+      const { data: penList } = await db
+        .from('penilaian_materi')
+        .select('status_capaian, materi_id')
+        .eq('kelompok_nama', user.kelompok_nama)
+        .eq('periode_bulan', periode);
+
+      const wajibIds = new Set(
+        daftarMateri.filter(m => m.wajib && ['1', '2'].includes(m.kelompok_materi)).map(m => m.id)
+      );
+      const penilaianWajib = (penList || []).filter(p => wajibIds.has(p.materi_id));
+      const tercapaiWajib = penilaianWajib.filter(p => p.status_capaian === 'Tercapai').length;
+      const persenMateri = penilaianWajib.length ? Math.round((tercapaiWajib / penilaianWajib.length) * 100) : 0;
+      document.getElementById('statPersenMateri').textContent = `${persenMateri}%`;
+    }
+
+    async function muatRekapBulanan() {
+      const periode = bulanRekapInput.value || todayStr.slice(0, 7);
+      const tbody = document.getElementById('tbodyRekapGenerus');
+      tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500">Menghitung rekap...</td></tr>';
+
+      const { data: absList } = await db
+        .from('absensi_harian')
+        .select('generus_id, status_hadir')
+        .eq('kelompok_nama', user.kelompok_nama)
+        .eq('periode_bulan', periode);
+
+      const { data: penList } = await db
+        .from('penilaian_materi')
+        .select('generus_id, status_capaian, materi_id')
+        .eq('kelompok_nama', user.kelompok_nama)
+        .eq('periode_bulan', periode);
+
+      const wajibIds = new Set(
+        daftarMateri.filter(m => m.wajib && ['1', '2'].includes(m.kelompok_materi)).map(m => m.id)
+      );
+
+      if (!daftarGenerus.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500">Belum ada data generus.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = daftarGenerus.map(g => {
+        const gAbs = (absList || []).filter(x => x.generus_id === g.id);
+        const h = gAbs.filter(x => x.status_hadir === 'H').length;
+        const i = gAbs.filter(x => x.status_hadir === 'I').length;
+        const s = gAbs.filter(x => x.status_hadir === 'S').length;
+        const a = gAbs.filter(x => x.status_hadir === 'A').length;
+        const totAbs = h + i + s + a;
+        const pHadir = totAbs ? Math.round((h / totAbs) * 100) : 0;
+
+        const gPen = (penList || []).filter(x => x.generus_id === g.id && wajibIds.has(x.materi_id));
+        const gCapai = gPen.filter(x => x.status_capaian === 'Tercapai').length;
+        const pMateri = gPen.length ? Math.round((gCapai / gPen.length) * 100) : 0;
+
+        return `
+          <tr>
+            <td class="p-3 font-bold text-slate-800">${g.nama_lengkap}</td>
+            <td class="p-3 text-slate-600">${g.jenjang} • ${g.kelas}</td>
+            <td class="p-3 font-semibold text-slate-700">${h} / ${i} / ${s} / ${a}</td>
+            <td class="p-3 font-extrabold text-teal-700">${pHadir}%</td>
+            <td class="p-3 font-extrabold text-blue-900">${pMateri}%</td>
+          </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('formCatatanGuru').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const teks = document.getElementById('isiCatatanGuru').value.trim();
+      if (!teks) return;
+
+      const { error } = await db.from('catatan_umpan_balik').insert({
+        tanggal: tanggalInput.value,
+        pengirim_role: 'kelompok',
+        pengirim_nama: user.nama_akun || user.kelompok_nama,
+        target_desa: user.desa_nama,
+        target_kelompok: user.kelompok_nama,
+        jenis_catatan: 'catatan',
+        isi_pesan: teks
+      });
+
+      if (error) {
+        showNotif('Gagal menyimpan catatan: ' + error.message, 'error');
+        return;
+      }
+
+      document.getElementById('isiCatatanGuru').value = '';
+      showNotif('Catatan guru berhasil disimpan.');
+      await muatCatatan();
+    });
+
+    async function muatCatatan() {
+      const box = document.getElementById('listCatatanGuru');
+      const { data } = await db
+        .from('catatan_umpan_balik')
+        .select('*')
+        .eq('target_kelompok', user.kelompok_nama)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (!data || !data.length) {
+        box.innerHTML = '<p class="text-slate-500">Belum ada catatan atau masukan.</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(c => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+            <span class="font-bold text-blue-900">${c.pengirim_nama} (${c.pengirim_role})</span>
+            <span>${c.tanggal}</span>
+          </div>
+          <p class="text-slate-700">${c.isi_pesan}</p>
+        </div>`).join('');
+    }
+
+    pilihGenerusEl.addEventListener('change', muatDataGenerusTerpilih);
+    tanggalInput.addEventListener('change', async () => {
+      await muatDataGenerusTerpilih();
+      await muatRingkasanAtas();
+    });
+    bulanRekapInput.addEventListener('change', muatRekapBulanan);
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      sessionStorage.removeItem('portal_generus_user');
+      window.location.href = 'index.html';
+    });
+
+    muatDataAwal();
+  </script>
+</body>
+</html>

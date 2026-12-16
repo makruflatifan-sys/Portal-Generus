@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Bidang Kurikulum — Portal Generus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+
+  <!-- Topbar Solid -->
+  <header class="bg-blue-900 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-500 text-slate-950">BIDANG KURIKULUM PPG</span>
+          <span class="text-xs font-semibold text-teal-200">5 Desa • 41 Kelompok</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">Portal Generus</h1>
+        <p class="text-xs text-teal-200">PPG Wonogiri Timur 1</p>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <input type="month" id="bulanKurikulum"
+          class="bg-blue-950 text-white border border-blue-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-400" />
+        <button id="btnLogout"
+          class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <div id="notifKurikulum" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+
+    <!-- Rekap Keseluruhan Kelompok Materi 1 & 2 -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Generus Terpantau</p>
+        <p id="statTotalGenerus" class="text-2xl font-extrabold text-blue-900 mt-1">0</p>
+        <p id="statFilterAktif" class="text-xs text-slate-500 mt-1">Cakupan: Semua Desa & Kelompok</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Persentase Kelompok Materi 1</p>
+        <p id="statGlobalKel1" class="text-2xl font-extrabold text-teal-700 mt-1">0%</p>
+        <p class="text-xs text-slate-500 mt-1">BTA, Hafalan Al-Qur'an, Do'a & Dalil</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Persentase Kelompok Materi 2</p>
+        <p id="statGlobalKel2" class="text-2xl font-extrabold text-amber-600 mt-1">0%</p>
+        <p class="text-xs text-slate-500 mt-1">Makna, Keilmuan, Ibadah, Kemandirian, 29 Karakter</p>
+      </div>
+    </section>
+
+    <!-- Persentase Per Jenjang (Caberawit, Pra Remaja, Remaja, Pra Nikah) -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <h2 class="text-base font-extrabold text-blue-950 mb-3">Capaian Per Jenjang (Kelompok Materi 1 & Kelompok Materi 2)</h2>
+      <div id="gridJenjang" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- Klasifikasi Desa & Kelompok -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-extrabold text-blue-950">Klasifikasi Per Desa & Kelompok</h2>
+          <p class="text-xs text-slate-500">Pilih desa atau kelompok tertentu untuk melihat rincian capaian.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="filterDesa"
+            class="rounded-xl border-2 border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600">
+            <option value="ALL">Semua Desa</option>
+          </select>
+          <select id="filterKelompok"
+            class="rounded-xl border-2 border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600">
+            <option value="ALL">Semua Kelompok</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="p-3 font-bold">Desa</th>
+              <th class="p-3 font-bold">Kelompok</th>
+              <th class="p-3 font-bold">Generus</th>
+              <th class="p-3 font-bold">% Hadir</th>
+              <th class="p-3 font-bold">% Kel. Materi 1</th>
+              <th class="p-3 font-bold">% Kel. Materi 2</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyKlasifikasi" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="p-4 text-center text-slate-500">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Komentar / Masukan & Reset Data -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Komentar / Masukan -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h2 class="text-base font-extrabold text-blue-950 mb-1">Komentar / Masukan Kurikulum</h2>
+        <p class="text-xs text-slate-500 mb-4">Kirim masukan ke Desa atau Kelompok tertentu.</p>
+
+        <form id="formKomentarKurikulum" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="targetDesaKomen"
+              class="rounded-xl border-2 border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold">
+              <option value="">Target Desa (Opsional)</option>
+            </select>
+            <select id="targetKelKomen"
+              class="rounded-xl border-2 border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold">
+              <option value="">Target Kelompok (Opsional)</option>
+            </select>
+          </div>
+          <textarea id="isiKomentarKurikulum" rows="2" required placeholder="Tuliskan komentar atau masukan kurikulum..."
+            class="w-full rounded-xl border-2 border-slate-300 p-3 text-sm focus:outline-none focus:border-teal-600"></textarea>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm transition">
+            Kirim Komentar
+          </button>
+        </form>
+
+        <div id="listCatatanKurikulum" class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs sm:text-sm max-h-64 overflow-y-auto"></div>
+      </div>
+
+      <!-- Reset Data Desa / Kelompok -->
+      <div class="bg-white rounded-2xl p-5 border border-red-200 shadow-sm">
+        <h2 class="text-base font-extrabold text-red-700 mb-1">Reset Data Desa atau Kelompok</h2>
+        <p class="text-xs text-slate-500 mb-4">
+          Menghapus data absensi & penilaian pada periode terpilih untuk Desa atau Kelompok yang dipilih. Tindakan ini tidak dapat dibatalkan.
+        </p>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Cakupan Reset</label>
+            <select id="modeReset"
+              class="w-full rounded-xl border-2 border-slate-300 px-3 py-2.5 text-sm font-semibold">
+              <option value="kelompok">Per Kelompok Terpilih</option>
+              <option value="desa">Per Desa Terpilih (Semua Kelompok di Desa)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Desa / Kelompok</label>
+            <select id="targetReset"
+              class="w-full rounded-xl border-2 border-slate-300 px-3 py-2.5 text-sm font-semibold"></select>
+          </div>
+          <button type="button" id="btnResetData"
+            class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm transition">
+            Reset Data Periode Terpilih
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://dujusiauekyiamcdgfdq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-qsTzNw9Am-DBhHEW4bOcA_42YCdlwI';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const sessionRaw = sessionStorage.getItem('portal_generus_user');
+    if (!sessionRaw) window.location.href = 'index.html';
+    const user = JSON.parse(sessionRaw || '{}');
+    if (user.role !== 'kurikulum') window.location.href = 'index.html';
+
+    const bulanEl = document.getElementById('bulanKurikulum');
+    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    bulanEl.value = todayStr.slice(0, 7);
+
+    const JENJANG_LIST = ['Caberawit', 'Pra Remaja', 'Remaja', 'Pra Nikah'];
+
+    let semuaAkun = [];
+    let semuaGenerus = [];
+    let semuaMateri = [];
+    let semuaAbsensi = [];
+    let semuaPenilaian = [];
+
+    function showNotif(msg, type = 'success') {
+      const el = document.getElementById('notifKurikulum');
+      el.textContent = msg;
+      el.className = 'p-4 rounded-xl text-sm font-semibold block ' + (
+        type === 'success'
+          ? 'bg-teal-50 text-teal-800 border border-teal-200'
+          : 'bg-red-50 text-red-700 border border-red-200'
+      );
+    }
+
+    async function muatSemuaData() {
+      const periode = bulanEl.value || todayStr.slice(0, 7);
+
+      const { data: akun } = await db.from('akses_pengguna').select('role, desa_nama, kelompok_nama');
+      const { data: gen } = await db.from('generus').select('*').eq('aktif', true);
+      const { data: mat } = await db.from('master_materi').select('id, kelompok_materi, wajib').eq('periode_bulan', periode).eq('aktif', true);
+      const { data: abs } = await db.from('absensi_harian').select('generus_id, desa_nama, kelompok_nama, status_hadir').eq('periode_bulan', periode);
+      const { data: pen } = await db.from('penilaian_materi').select('generus_id, desa_nama, kelompok_nama, materi_id, status_capaian').eq('periode_bulan', periode);
+
+      semuaAkun = akun || [];
+      semuaGenerus = gen || [];
+      semuaMateri = mat || [];
+      semuaAbsensi = abs || [];
+      semuaPenilaian = pen || [];
+
+      isiPilihanFilter();
+      renderDashboardKurikulum();
+      await muatCatatanKurikulum();
+    }
+
+    function isiPilihanFilter() {
+      const desaSet = new Set([
+        ...semuaAkun.map(a => a.desa_nama).filter(Boolean),
+        ...semuaGenerus.map(g => g.desa_nama).filter(Boolean)
+      ]);
+      const desaArr = Array.from(desaSet).sort();
+
+      const kelSet = new Set([
+        ...semuaAkun.map(a => a.kelompok_nama).filter(Boolean),
+        ...semuaGenerus.map(g => g.kelompok_nama).filter(Boolean)
+      ]);
+      const kelArr = Array.from(kelSet).sort();
+
+      const fDesa = document.getElementById('filterDesa');
+      const prevDesa = fDesa.value;
+      fDesa.innerHTML = '<option value="ALL">Semua Desa</option>' + desaArr.map(d => `<option value="${d}">${d}</option>`).join('');
+      if (desaArr.includes(prevDesa)) fDesa.value = prevDesa;
+
+      const fKel = document.getElementById('filterKelompok');
+      const prevKel = fKel.value;
+      fKel.innerHTML = '<option value="ALL">Semua Kelompok</option>' + kelArr.map(k => `<option value="${k}">${k}</option>`).join('');
+      if (kelArr.includes(prevKel)) fKel.value = prevKel;
+
+      document.getElementById('targetDesaKomen').innerHTML =
+        '<option value="">Target Desa (Opsional)</option>' + desaArr.map(d => `<option value="${d}">${d}</option>`).join('');
+      document.getElementById('targetKelKomen').innerHTML =
+        '<option value="">Target Kelompok (Opsional)</option>' + kelArr.map(k => `<option value="${k}">${k}</option>`).join('');
+
+      updateTargetReset(desaArr, kelArr);
+    }
+
+    function updateTargetReset(desaArr, kelArr) {
+      const mode = document.getElementById('modeReset').value;
+      const sel = document.getElementById('targetReset');
+      const list = mode === 'desa' ? desaArr : kelArr;
+      sel.innerHTML = list.length
+        ? list.map(item => `<option value="${item}">${item}</option>`).join('')
+        : '<option value="">Tidak ada target</option>';
+    }
+
+    function hitungPersenKelompokMateri(penSubset, mapKel1, mapKel2) {
+      const p1 = penSubset.filter(p => mapKel1.has(p.materi_id));
+      const p2 = penSubset.filter(p => mapKel2.has(p.materi_id));
+      return {
+        kel1: p1.length ? Math.round((p1.filter(p => p.status_capaian === 'Tercapai').length / p1.length) * 100) : 0,
+        kel2: p2.length ? Math.round((p2.filter(p => p.status_capaian === 'Tercapai').length / p2.length) * 100) : 0
+      };
+    }
+
+    function renderDashboardKurikulum() {
+      const fDesa = document.getElementById('filterDesa').value;
+      const fKel = document.getElementById('filterKelompok').value;
+
+      const genFiltered = semuaGenerus.filter(g =>
+        (fDesa === 'ALL' || g.desa_nama === fDesa) &&
+        (fKel === 'ALL' || g.kelompok_nama === fKel)
+      );
+      const genIds = new Set(genFiltered.map(g => g.id));
+
+      const mapKel1 = new Set(semuaMateri.filter(m => m.kelompok_materi === '1' && m.wajib).map(m => m.id));
+      const mapKel2 = new Set(semuaMateri.filter(m => m.kelompok_materi === '2' && m.wajib).map(m => m.id));
+
+      const penFiltered = semuaPenilaian.filter(p => genIds.has(p.generus_id));
+      const globalPersen = hitungPersenKelompokMateri(penFiltered, mapKel1, mapKel2);
+
+      document.getElementById('statTotalGenerus').textContent = genFiltered.length;
+      document.getElementById('statFilterAktif').textContent =
+        `Desa: ${fDesa === 'ALL' ? 'Semua' : fDesa} • Kelompok: ${fKel === 'ALL' ? 'Semua' : fKel}`;
+      document.getElementById('statGlobalKel1').textContent = `${globalPersen.kel1}%`;
+      document.getElementById('statGlobalKel2').textContent = `${globalPersen.kel2}%`;
+
+      // Grid 4 Jenjang
+      document.getElementById('gridJenjang').innerHTML = JENJANG_LIST.map(jen => {
+        const idsJen = new Set(genFiltered.filter(g => g.jenjang === jen).map(g => g.id));
+        const penJen = semuaPenilaian.filter(p => idsJen.has(p.generus_id));
+        const res = hitungPersenKelompokMateri(penJen, mapKel1, mapKel2);
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-sm font-extrabold text-blue-950">${jen}</p>
+            <p class="text-xs text-slate-500 mb-3">${idsJen.size} Generus</p>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-teal-700">Kel. Materi 1</span>
+              <span>${res.kel1}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-2.5">
+              <div class="h-full bg-teal-600" style="width:${res.kel1}%"></div>
+            </div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-amber-600">Kel. Materi 2</span>
+              <span>${res.kel2}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-500" style="width:${res.kel2}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Tabel Klasifikasi Kelompok
+      const pairMap = new Map();
+      semuaAkun.filter(a => a.role === 'kelompok' && a.kelompok_nama).forEach(a => {
+        pairMap.set(a.kelompok_nama, a.desa_nama || '-');
+      });
+      semuaGenerus.forEach(g => {
+        if (g.kelompok_nama && !pairMap.has(g.kelompok_nama)) {
+          pairMap.set(g.kelompok_nama, g.desa_nama || '-');
+        }
+      });
+
+      const rows = Array.from(pairMap.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .filter(([kel, desa]) => (fDesa === 'ALL' || desa === fDesa) && (fKel === 'ALL' || kel === fKel));
+
+      const tbody = document.getElementById('tbodyKlasifikasi');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">Tidak ada data sesuai filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(([kel, desa]) => {
+        const gKelIds = new Set(semuaGenerus.filter(g => g.kelompok_nama === kel).map(g => g.id));
+        const aKel = semuaAbsensi.filter(a => gKelIds.has(a.generus_id));
+        const pKel = semuaPenilaian.filter(p => gKelIds.has(p.generus_id));
+        const pHadir = aKel.length ? Math.round((aKel.filter(a => a.status_hadir === 'H').length / aKel.length) * 100) : 0;
+        const res = hitungPersenKelompokMateri(pKel, mapKel1, mapKel2);
+
+        return `
+          <tr>
+            <td class="p-3 text-slate-600">${desa}</td>
+            <td class="p-3 font-bold text-slate-800">${kel}</td>
+            <td class="p-3 text-slate-700">${gKelIds.size}</td>
+            <td class="p-3 font-bold text-blue-900">${pHadir}%</td>
+            <td class="p-3 font-extrabold text-teal-700">${res.kel1}%</td>
+            <td class="p-3 font-extrabold text-amber-600">${res.kel2}%</td>
+          </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('formKomentarKurikulum').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const targetDesa = document.getElementById('targetDesaKomen').value || null;
+      const targetKel = document.getElementById('targetKelKomen').value || null;
+      const isi = document.getElementById('isiKomentarKurikulum').value.trim();
+      if (!isi) return;
+
+      const { error } = await db.from('catatan_umpan_balik').insert({
+        tanggal: todayStr,
+        pengirim_role: 'kurikulum',
+        pengirim_nama: user.nama_akun || 'Bidang Kurikulum PPG',
+        target_desa: targetDesa,
+        target_kelompok: targetKel,
+        jenis_catatan: 'masukan',
+        isi_pesan: isi
+      });
+
+      if (error) {
+        showNotif('Gagal mengirim komentar: ' + error.message, 'error');
+        return;
+      }
+
+      document.getElementById('isiKomentarKurikulum').value = '';
+      showNotif('Komentar / masukan kurikulum berhasil disimpan.');
+      await muatCatatanKurikulum();
+    });
+
+    async function muatCatatanKurikulum() {
+      const box = document.getElementById('listCatatanKurikulum');
+      const { data } = await db
+        .from('catatan_umpan_balik')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (!data || !data.length) {
+        box.innerHTML = '<p class="text-slate-500">Belum ada catatan atau komentar.</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(c => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+            <span class="font-bold text-blue-900">${c.pengirim_nama} &rarr; ${c.target_kelompok || c.target_desa || 'Umum'}</span>
+            <span>${c.tanggal}</span>
+          </div>
+          <p class="text-slate-700">${c.isi_pesan}</p>
+        </div>`).join('');
+    }
+
+    document.getElementById('btnResetData').addEventListener('click', async () => {
+      const mode = document.getElementById('modeReset').value;
+      const target = document.getElementById('targetReset').value;
+      const periode = bulanEl.value || todayStr.slice(0, 7);
+
+      if (!target) return;
+
+      const yakin = confirm(
+        `Yakin ingin mereset data absensi & penilaian periode ${periode} untuk ${mode === 'desa' ? 'Desa' : 'Kelompok'} "${target}"?`
+      );
+      if (!yakin) return;
+
+      const kolomFilter = mode === 'desa' ? 'desa_nama' : 'kelompok_nama';
+
+      const { error: errAbs } = await db
+        .from('absensi_harian')
+        .delete()
+        .eq(kolomFilter, target)
+        .eq('periode_bulan', periode);
+
+      const { error: errPen } = await db
+        .from('penilaian_materi')
+        .delete()
+        .eq(kolomFilter, target)
+        .eq('periode_bulan', periode);
+
+      if (errAbs || errPen) {
+        showNotif('Gagal melakukan reset data: ' + (errAbs?.message || errPen?.message), 'error');
+        return;
+      }
+
+      await db.from('catatan_umpan_balik').insert({
+        tanggal: todayStr,
+        pengirim_role: 'kurikulum',
+        pengirim_nama: user.nama_akun || 'Bidang Kurikulum PPG',
+        target_desa: mode === 'desa' ? target : null,
+        target_kelompok: mode === 'kelompok' ? target : null,
+        jenis_catatan: 'reset',
+        isi_pesan: `Reset data periode ${periode} untuk ${mode} ${target}.`
+      });
+
+      showNotif(`Data periode ${periode} untuk ${target} berhasil direset.`);
+      await muatSemuaData();
+    });
+
+    bulanEl.addEventListener('change', muatSemuaData);
+    document.getElementById('filterDesa').addEventListener('change', renderDashboardKurikulum);
+    document.getElementById('filterKelompok').addEventListener('change', renderDashboardKurikulum);
+    document.getElementById('modeReset').addEventListener('change', () => {
+      const desaArr = [...new Set(semuaGenerus.map(g => g.desa_nama).filter(Boolean))].sort();
+      const kelArr = [...new Set(semuaGenerus.map(g => g.kelompok_nama).filter(Boolean))].sort();
+      updateTargetReset(desaArr, kelArr);
+    });
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      sessionStorage.removeItem('portal_generus_user');
+      window.location.href = 'index.html';
+    });
+
+    muatSemuaData();
+  </script>
+</body>
+</html>

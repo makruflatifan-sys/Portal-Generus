@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Desa — Portal Generus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+
+  <!-- Topbar Solid -->
+  <header class="bg-blue-900 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-teal-600 text-white">ADMIN DESA</span>
+          <span id="badgeDesa" class="text-xs font-semibold text-amber-300">Memuat...</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">Portal Generus</h1>
+        <p class="text-xs text-teal-200">PPG Wonogiri Timur 1</p>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <input type="month" id="bulanDesa"
+          class="bg-blue-950 text-white border border-blue-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-400" />
+        <button id="btnLogout"
+          class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Ringkasan Desa -->
+    <section class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jumlah Kelompok</p>
+        <p id="statJmlKelompok" class="text-2xl font-extrabold text-blue-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Generus Desa</p>
+        <p id="statJmlGenerus" class="text-2xl font-extrabold text-blue-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Capaian Materi Kel. 1</p>
+        <p id="statKel1" class="text-2xl font-extrabold text-teal-700 mt-1">0%</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Capaian Materi Kel. 2</p>
+        <p id="statKel2" class="text-2xl font-extrabold text-amber-600 mt-1">0%</p>
+      </div>
+    </section>
+
+    <div id="notifDesa" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+
+    <!-- Filter Kelompok & Jenjang -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Filter Kelompok di Desa</label>
+          <select id="filterKelompokDesa"
+            class="w-full rounded-xl border-2 border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-600">
+            <option value="ALL">Semua Kelompok di Desa</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Filter Jenjang</label>
+          <select id="filterJenjangDesa"
+            class="w-full rounded-xl border-2 border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-600">
+            <option value="ALL">Semua Jenjang</option>
+            <option value="Caberawit">Caberawit</option>
+            <option value="Pra Remaja">Pra Remaja</option>
+            <option value="Remaja">Remaja</option>
+            <option value="Pra Nikah">Pra Nikah</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="p-3 font-bold">Kelompok</th>
+              <th class="p-3 font-bold">Jml Generus</th>
+              <th class="p-3 font-bold">% Hadir</th>
+              <th class="p-3 font-bold">% Kel. Materi 1</th>
+              <th class="p-3 font-bold">% Kel. Materi 2</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRekapDesa" class="divide-y divide-slate-100">
+            <tr><td colspan="5" class="p-4 text-center text-slate-500">Memuat data kelompok...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Masukan / Komentar Desa ke Kelompok -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <h2 class="text-base font-extrabold text-blue-950 mb-1">Masukan / Komentar Desa ke Kelompok</h2>
+      <p class="text-xs text-slate-500 mb-4">Kirim catatan atau arahan kepada kelompok di desa Anda.</p>
+
+      <form id="formMasukanDesa" class="space-y-3">
+        <select id="tujuanKelompokMasukan" required
+          class="w-full rounded-xl border-2 border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-600">
+          <option value="">Pilih Kelompok Tujuan</option>
+        </select>
+        <textarea id="isiMasukanDesa" rows="2" required placeholder="Tuliskan masukan atau komentar untuk kelompok..."
+          class="w-full rounded-xl border-2 border-slate-300 p-3 text-sm focus:outline-none focus:border-teal-600"></textarea>
+        <button type="submit"
+          class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm transition">
+          Kirim Masukan
+        </button>
+      </form>
+
+      <div id="listCatatanDesa" class="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-xs sm:text-sm">
+        <p class="text-slate-500">Memuat catatan & masukan...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://dujusiauekyiamcdgfdq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-qsTzNw9Am-DBhHEW4bOcA_42YCdlwI';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const sessionRaw = sessionStorage.getItem('portal_generus_user');
+    if (!sessionRaw) window.location.href = 'index.html';
+    const user = JSON.parse(sessionRaw || '{}');
+    if (user.role !== 'desa') window.location.href = 'index.html';
+
+    const bulanEl = document.getElementById('bulanDesa');
+    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    bulanEl.value = todayStr.slice(0, 7);
+    document.getElementById('badgeDesa').textContent = user.desa_nama || user.nama_akun;
+
+    let kelompokList = [];
+    let generusList = [];
+    let materiList = [];
+    let absensiList = [];
+    let penilaianList = [];
+
+    function showNotif(msg, type = 'success') {
+      const el = document.getElementById('notifDesa');
+      el.textContent = msg;
+      el.className = 'p-4 rounded-xl text-sm font-semibold block ' + (
+        type === 'success'
+          ? 'bg-teal-50 text-teal-800 border border-teal-200'
+          : 'bg-red-50 text-red-700 border border-red-200'
+      );
+    }
+
+    async function muatDataDesa() {
+      const periode = bulanEl.value || todayStr.slice(0, 7);
+
+      const { data: akunKel } = await db
+        .from('akses_pengguna')
+        .select('kelompok_nama')
+        .eq('role', 'kelompok')
+        .eq('desa_nama', user.desa_nama)
+        .order('kelompok_nama');
+
+      const { data: genData } = await db
+        .from('generus')
+        .select('*')
+        .eq('desa_nama', user.desa_nama)
+        .eq('aktif', true);
+
+      const { data: matData } = await db
+        .from('master_materi')
+        .select('id, kelompok_materi, wajib')
+        .eq('periode_bulan', periode)
+        .eq('aktif', true);
+
+      const { data: absData } = await db
+        .from('absensi_harian')
+        .select('generus_id, kelompok_nama, status_hadir')
+        .eq('desa_nama', user.desa_nama)
+        .eq('periode_bulan', periode);
+
+      const { data: penData } = await db
+        .from('penilaian_materi')
+        .select('generus_id, kelompok_nama, materi_id, status_capaian')
+        .eq('desa_nama', user.desa_nama)
+        .eq('periode_bulan', periode);
+
+      generusList = genData || [];
+      materiList = matData || [];
+      absensiList = absData || [];
+      penilaianList = penData || [];
+
+      const setKel = new Set([
+        ...(akunKel || []).map(x => x.kelompok_nama).filter(Boolean),
+        ...generusList.map(x => x.kelompok_nama).filter(Boolean)
+      ]);
+      kelompokList = Array.from(setKel).sort();
+
+      const selFilter = document.getElementById('filterKelompokDesa');
+      const prevFilter = selFilter.value;
+      selFilter.innerHTML = '<option value="ALL">Semua Kelompok di Desa</option>' +
+        kelompokList.map(k => `<option value="${k}">${k}</option>`).join('');
+      if (kelompokList.includes(prevFilter)) selFilter.value = prevFilter;
+
+      const selTujuan = document.getElementById('tujuanKelompokMasukan');
+      selTujuan.innerHTML = '<option value="">Pilih Kelompok Tujuan</option>' +
+        kelompokList.map(k => `<option value="${k}">${k}</option>`).join('');
+
+      renderRekapDesa();
+      await muatCatatanDesa();
+    }
+
+    function renderRekapDesa() {
+      const kelFilter = document.getElementById('filterKelompokDesa').value;
+      const jenFilter = document.getElementById('filterJenjangDesa').value;
+
+      const kelTampil = kelFilter === 'ALL' ? kelompokList : [kelFilter];
+      const genTersaring = generusList.filter(g =>
+        kelTampil.includes(g.kelompok_nama) &&
+        (jenFilter === 'ALL' || g.jenjang === jenFilter)
+      );
+      const genIds = new Set(genTersaring.map(g => g.id));
+
+      const mapKel1 = new Set(materiList.filter(m => m.kelompok_materi === '1' && m.wajib).map(m => m.id));
+      const mapKel2 = new Set(materiList.filter(m => m.kelompok_materi === '2' && m.wajib).map(m => m.id));
+
+      const absTersaring = absensiList.filter(a => genIds.has(a.generus_id));
+      const penTersaring = penilaianList.filter(p => genIds.has(p.generus_id));
+
+      const hTotal = absTersaring.filter(a => a.status_hadir === 'H').length;
+      const p1List = penTersaring.filter(p => mapKel1.has(p.materi_id));
+      const p2List = penTersaring.filter(p => mapKel2.has(p.materi_id));
+
+      const persenKel1 = p1List.length ? Math.round((p1List.filter(p => p.status_capaian === 'Tercapai').length / p1List.length) * 100) : 0;
+      const persenKel2 = p2List.length ? Math.round((p2List.filter(p => p.status_capaian === 'Tercapai').length / p2List.length) * 100) : 0;
+
+      document.getElementById('statJmlKelompok').textContent = kelTampil.length;
+      document.getElementById('statJmlGenerus').textContent = genTersaring.length;
+      document.getElementById('statKel1').textContent = `${persenKel1}%`;
+      document.getElementById('statKel2').textContent = `${persenKel2}%`;
+
+      const tbody = document.getElementById('tbodyRekapDesa');
+      if (!kelTampil.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500">Belum ada kelompok terdaftar di desa ini.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = kelTampil.map(k => {
+        const gKelIds = new Set(genTersaring.filter(g => g.kelompok_nama === k).map(g => g.id));
+        const aKel = absensiList.filter(a => gKelIds.has(a.generus_id));
+        const pKel = penilaianList.filter(p => gKelIds.has(p.generus_id));
+
+        const pHadir = aKel.length ? Math.round((aKel.filter(a => a.status_hadir === 'H').length / aKel.length) * 100) : 0;
+        const k1 = pKel.filter(p => mapKel1.has(p.materi_id));
+        const k2 = pKel.filter(p => mapKel2.has(p.materi_id));
+        const pK1 = k1.length ? Math.round((k1.filter(p => p.status_capaian === 'Tercapai').length / k1.length) * 100) : 0;
+        const pK2 = k2.length ? Math.round((k2.filter(p => p.status_capaian === 'Tercapai').length / k2.length) * 100) : 0;
+
+        return `
+          <tr>
+            <td class="p-3 font-bold text-slate-800">${k}</td>
+            <td class="p-3 text-slate-600">${gKelIds.size}</td>
+            <td class="p-3 font-bold text-blue-900">${pHadir}%</td>
+            <td class="p-3 font-extrabold text-teal-700">${pK1}%</td>
+            <td class="p-3 font-extrabold text-amber-600">${pK2}%</td>
+          </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('formMasukanDesa').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const kel = document.getElementById('tujuanKelompokMasukan').value;
+      const isi = document.getElementById('isiMasukanDesa').value.trim();
+      if (!kel || !isi) return;
+
+      const { error } = await db.from('catatan_umpan_balik').insert({
+        tanggal: todayStr,
+        pengirim_role: 'desa',
+        pengirim_nama: user.nama_akun || user.desa_nama,
+        target_desa: user.desa_nama,
+        target_kelompok: kel,
+        jenis_catatan: 'masukan',
+        isi_pesan: isi
+      });
+
+      if (error) {
+        showNotif('Gagal mengirim masukan: ' + error.message, 'error');
+        return;
+      }
+
+      document.getElementById('isiMasukanDesa').value = '';
+      showNotif(`Masukan untuk ${kel} berhasil dikirim.`);
+      await muatCatatanDesa();
+    });
+
+    async function muatCatatanDesa() {
+      const box = document.getElementById('listCatatanDesa');
+      const { data } = await db
+        .from('catatan_umpan_balik')
+        .select('*')
+        .eq('target_desa', user.desa_nama)
+        .order('created_at', { ascending: false })
+        .limit(25);
+
+      if (!data || !data.length) {
+        box.innerHTML = '<p class="text-slate-500">Belum ada catatan atau masukan.</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(c => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-1">
+            <span class="font-bold text-blue-900">${c.pengirim_nama} &rarr; ${c.target_kelompok || c.target_desa}</span>
+            <span>${c.tanggal}</span>
+          </div>
+          <p class="text-slate-700">${c.isi_pesan}</p>
+        </div>`).join('');
+    }
+
+    bulanEl.addEventListener('change', muatDataDesa);
+    document.getElementById('filterKelompokDesa').addEventListener('change', renderRekapDesa);
+    document.getElementById('filterJenjangDesa').addEventListener('change', renderRekapDesa);
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      sessionStorage.removeItem('portal_generus_user');
+      window.location.href = 'index.html';
+    });
+
+    muatDataDesa();
+  </script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Generus — PPG Wonogiri Timur 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .pin-box:focus {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-800 flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-100 transition-all duration-300">
+    <!-- Header Warna Solid -->
+    <div class="bg-blue-900 px-6 py-7 text-center relative">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-semibold tracking-wide uppercase mb-3">
+        Sistem Penilaian & Monitoring
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        Portal Generus
+      </h1>
+      <p class="text-teal-200 text-sm font-medium mt-1">
+        PPG Wonogiri Timur 1
+      </p>
+      <div class="h-1.5 w-20 bg-amber-500 rounded-full mx-auto mt-4"></div>
+    </div>
+
+    <!-- Form Login 6 Kotak -->
+    <div class="p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <h2 class="text-base font-bold text-slate-800">Masukkan Kode Akses (6 Karakter)</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Akses otomatis menyesuaikan peran: Kurikulum, Desa, atau Pengajar Kelompok.
+        </p>
+      </div>
+
+      <form id="loginForm" class="space-y-6">
+        <div id="pinContainer" class="grid grid-cols-6 gap-2 sm:gap-2.5 justify-center">
+          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
+            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
+          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
+            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
+          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
+            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
+          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
+            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
+          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
+            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
+          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
+            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <button type="button" id="toggleVisibility" class="hover:text-teal-700 font-medium transition">
+            Tampilkan / Sembunyikan Kode
+          </button>
+          <button type="button" id="clearPin" class="hover:text-amber-600 font-medium transition">
+            Bersihkan
+          </button>
+        </div>
+
+        <div id="alertBox" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+        <button type="submit" id="btnLogin"
+          class="w-full py-3.5 px-4 bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+          <span>Masuk ke Dashboard</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-100 text-center text-xs text-slate-500">
+      Portal Generus &bull; PPG Wonogiri Timur 1
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://dujusiauekyiamcdgfdq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-qsTzNw9Am-DBhHEW4bOcA_42YCdlwI';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const inputs = Array.from(document.querySelectorAll('.pin-box'));
+    const form = document.getElementById('loginForm');
+    const alertBox = document.getElementById('alertBox');
+    const btnLogin = document.getElementById('btnLogin');
+    const toggleBtn = document.getElementById('toggleVisibility');
+    const clearBtn = document.getElementById('clearPin');
+
+    // Fokus otomatis ke kotak pertama
+    inputs[0].focus();
+
+    inputs.forEach((input, idx) => {
+      input.addEventListener('input', (e) => {
+        const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        e.target.value = val;
+
+        if (val && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+        }
+
+        // Otomatis submit jika 6 kotak sudah terisi penuh
+        const fullCode = getCode();
+        if (fullCode.length === 6) {
+          form.requestSubmit();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+          inputs[idx - 1].focus();
+          inputs[idx - 1].value = '';
+        }
+      });
+
+      input.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData.getData('text') || '')
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, '')
+          .slice(0, 6);
+
+        pasted.split('').forEach((char, i) => {
+          if (inputs[i]) inputs[i].value = char;
+        });
+
+        const nextIdx = Math.min(pasted.length, inputs.length - 1);
+        inputs[nextIdx].focus();
+
+        if (pasted.length === 6) {
+          form.requestSubmit();
+        }
+      });
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = inputs[0].type === 'password';
+      inputs.forEach(inp => inp.type = isPassword ? 'text' : 'password');
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inputs.forEach(inp => inp.value = '');
+      hideAlert();
+      inputs[0].focus();
+    });
+
+    function getCode() {
+      return inputs.map(i => i.value.trim().toUpperCase()).join('');
+    }
+
+    function showAlert(msg, type = 'error') {
+      alertBox.textContent = msg;
+      alertBox.className = 'p-3 rounded-xl text-xs font-medium block ' + (
+        type === 'error'
+          ? 'bg-red-50 text-red-700 border border-red-200'
+          : 'bg-teal-50 text-teal-800 border border-teal-200'
+      );
+    }
+
+    function hideAlert() {
+      alertBox.className = 'hidden';
+      alertBox.textContent = '';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const kode = getCode();
+      if (kode.length < 6) {
+        showAlert('Silakan lengkapi 6 karakter kode akses terlebih dahulu.');
+        return;
+      }
+
+      btnLogin.disabled = true;
+      btnLogin.textContent = 'Memeriksa kode akses...';
+
+      try {
+        const { data, error } = await db
+          .from('akses_pengguna')
+          .select('*')
+          .eq('kode_akses', kode)
+          .eq('aktif', true)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          showAlert('Kode akses tidak ditemukan atau tidak aktif. Periksa kembali kode Anda.');
+          btnLogin.disabled = false;
+          btnLogin.innerHTML = '<span>Masuk ke Dashboard</span>';
+          return;
+        }
+
+        // Simpan sesi aktif di browser
+        sessionStorage.setItem('portal_generus_user', JSON.stringify(data));
+        showAlert(`Berhasil masuk sebagai ${data.nama_akun}. Mengalihkan...`, 'success');
+
+        setTimeout(() => {
+          if (data.role === 'kurikulum') {
+            window.location.href = 'kurikulum.html';
+          } else if (data.role === 'desa') {
+            window.location.href = 'desa.html';
+          } else {
+            window.location.href = 'guru.html';
+          }
+        }, 500);
+      } catch (err) {
+        console.error(err);
+        showAlert('Gagal terhubung ke server. Periksa koneksi internet atau konfigurasi Supabase.');
+        btnLogin.disabled = false;
+        btnLogin.innerHTML = '<span>Masuk ke Dashboard</span>';
+      }
+    });
+  </script>
+</body>
+</html>
