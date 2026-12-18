@@ -131,7 +131,7 @@
         <div class="mt-6 rounded-2xl bg-white/10 border border-white/10 p-3.5 text-center">
           <p class="text-[11px] text-slatebrand-100/85 leading-relaxed">
             Gunakan PIN 6 angka resmi yang dibagikan oleh <b>Bid. Kurikulum PPG Wonogiri Timur 1</b>.<br />
-            Koneksi aman terverifikasi langsung ke server Supabase.
+            Koneksi aman dan terverifikasi.
           </p>
         </div>
       </div>
@@ -224,7 +224,7 @@
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
-            <button id="refresh-data-btn" title="Muat ulang data dari Supabase" class="flex h-8 w-8 items-center justify-center rounded-xl bg-white border border-slatebrand-100 text-slatebrand-800 hover:bg-slate-50 shadow-sm">
+            <button id="refresh-data-btn" title="Muat ulang data" class="flex h-8 w-8 items-center justify-center rounded-xl bg-white border border-slatebrand-100 text-slatebrand-800 hover:bg-slate-50 shadow-sm">
               <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
             </button>
             <div class="flex items-center gap-1.5 bg-white border border-slatebrand-100 rounded-xl px-2.5 py-1.5 shadow-sm">
@@ -389,7 +389,7 @@
         hydrateDraftForDate(state.sessionDate);
         updateChrome();
         renderView();
-        if (showMsg) showToast('Data berhasil disinkronkan dari Supabase.', 'success');
+        if (showMsg) showToast('Data berhasil diperbarui.', 'success');
       } catch (err) {
         console.error(err);
         showToast('Gagal memuat data dari server: ' + (err.message || err), 'error');
@@ -472,7 +472,7 @@
         showToast(`Selamat datang, ${state.user.label}!`, 'success');
       } catch (ex) {
         console.error(ex);
-        err.textContent = 'Koneksi ke Supabase gagal. Pastikan skrip schema_supabase_2027.sql sudah dijalankan.';
+        err.textContent = 'Koneksi ke server gagal. Periksa koneksi internet Anda lalu coba lagi.';
         err.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -749,9 +749,9 @@
           <div class="mx-auto h-11 w-11 rounded-2xl bg-slatebrand-50 text-slatebrand-700 flex items-center justify-center">
             <i data-lucide="database" class="h-5 w-5"></i>
           </div>
-          <div class="text-sm font-bold text-slatebrand-900">Belum Ada Data Generus di Supabase</div>
+          <div class="text-sm font-bold text-slatebrand-900">Belum Ada Data Generus</div>
           <p class="text-xs text-slate-600 max-w-md mx-auto">
-            Silakan impor data asli generus ke tabel <b><code>public.generus_2027</code></b> di Supabase melalui <b>Insert → Import data from CSV</b> menggunakan format <code>template_generus_2027.csv</code>, lalu klik tombol <b>Muat Ulang</b> di pojok kanan atas.
+            Data generus untuk kelompok ini belum tersedia. Hubungi admin PPG untuk melengkapi daftar generus, lalu klik tombol <b>Muat Ulang</b> di pojok kanan atas.
           </p>
         </div>
       `;
@@ -774,7 +774,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-extrabold text-slatebrand-900">Ringkasan Evaluasi — ${escapeHtml(scopeLabel)}</h2>
-            <p class="text-xs text-slatebrand-600 mt-0.5">Data langsung dari Supabase · Periode ${escapeHtml(state.period)}</p>
+            <p class="text-xs text-slatebrand-600 mt-0.5">Data terkini · Periode ${escapeHtml(state.period)}</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             ${u.role === 'PPG' ? `
@@ -936,7 +936,7 @@
             return;
           }
           state.guruNames[`${u.desa}|${u.kelompok}|${j}`] = val;
-          showToast(`Nama guru ${j} tersimpan ke Supabase.`, 'success');
+          showToast(`Nama guru ${j} tersimpan.`, 'success');
         });
       });
 
@@ -1042,7 +1042,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <input type="date" id="session-date" value="${state.sessionDate}" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-1.5 text-xs font-semibold text-slatebrand-900 shadow-sm" />
             <button id="save-session-btn" ${locked || !myList.length ? 'disabled' : ''} class="rounded-xl bg-slatebrand-900 hover:bg-slatebrand-800 disabled:opacity-50 text-white px-4 py-2 text-xs font-bold shadow flex items-center gap-1.5 transition">
-              <i data-lucide="save" class="h-3.5 w-3.5"></i> Simpan ke Supabase
+              <i data-lucide="save" class="h-3.5 w-3.5"></i> Simpan
             </button>
           </div>
         </div>
@@ -1117,7 +1117,7 @@
             showToast((data && data.error) || (error && error.message) || 'Gagal menyimpan sesi.', 'error');
             return;
           }
-          showToast(`Sesi ${state.sessionDate} (${rows.length} generus) berhasil disimpan ke Supabase!`, 'success');
+          showToast(`Sesi ${state.sessionDate} (${rows.length} generus) berhasil disimpan!`, 'success');
           await loadPortalData(false);
         });
       }
@@ -1447,7 +1447,7 @@
       main.innerHTML = `
         <div>
           <h2 class="text-lg font-extrabold text-slatebrand-900">${u.role === 'KELOMPOK' ? 'Catatan ke Desa & Bid. Kurikulum PPG' : 'Kotak Masuk Catatan Guru'}</h2>
-          <p class="text-xs text-slatebrand-600">Laporan kendala, kebutuhan modul, atau informasi pengajian gabungan langsung tersimpan di Supabase.</p>
+          <p class="text-xs text-slatebrand-600">Laporan kendala, kebutuhan modul, atau informasi pengajian gabungan langsung tersimpan otomatis.</p>
         </div>
 
         ${u.role === 'KELOMPOK' ? `
@@ -1510,7 +1510,7 @@
             showToast('Gagal mengirim catatan.', 'error');
             return;
           }
-          showToast('Catatan terkirim ke Supabase!', 'success');
+          showToast('Catatan berhasil terkirim!', 'success');
           await loadPortalData(false);
         });
       }
