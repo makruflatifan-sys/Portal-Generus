@@ -3,222 +3,1713 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Generus — PPG Wonogiri Timur 1</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>PORTAL GENERUS — PPG Wonogiri Timur 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            slatebrand: {
+              950: '#192A34',
+              900: '#223845',
+              800: '#2A4453',
+              700: '#355466',
+              600: '#476B80',
+              100: '#DCE6EE',
+              50: '#EDF2F7'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-    .pin-box:focus {
-      transform: translateY(-2px);
+    html, body { font-family: 'Inter', system-ui, sans-serif; background-color: #EDF2F7; color: #192A34; }
+    .sidebar-transition { transition: width 220ms ease, transform 220ms ease; }
+    .nav-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 500; color: rgba(237,242,247,0.88); transition: background-color 150ms, color 150ms; text-align: left; }
+    .nav-item:hover { background-color: rgba(255,255,255,0.1); color: #ffffff; }
+    .nav-item.active { background-color: #EDF2F7; color: #223845; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .util-item { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.55rem 0.75rem; border-radius: 0.625rem; font-size: 0.8125rem; font-weight: 600; color: #223845; transition: background-color 150ms; text-align: left; }
+    .util-item:hover { background-color: #DCE6EE; }
+    .util-item.active { background-color: #DCE6EE; }
+    .sidebar-collapsed .nav-label, .sidebar-collapsed .brand-text, .sidebar-collapsed .profile-text, .sidebar-collapsed .search-wrap { display: none; }
+    .sidebar-collapsed .nav-item, .sidebar-collapsed .util-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    .sidebar-collapsed .search-icon-only { display: flex !important; }
+    .pin-dot { letter-spacing: 0.45em; }
+    .card { background: #ffffff; border: 1px solid #DCE4EC; border-radius: 1rem; box-shadow: 0 1px 3px rgba(25,42,52,0.04); }
+    .pill-a { background: #CCFBF1; color: #0F766E; border: 1px solid #99F6E4; }
+    .pill-b { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+    .btn-grade-a.selected { background: #0F766E; color: #ffffff; border-color: #0F766E; }
+    .btn-grade-b.selected { background: #D97706; color: #ffffff; border-color: #D97706; }
+    .btn-att.selected-H { background: #059669; color: #fff; border-color: #059669; }
+    .btn-att.selected-I { background: #2563EB; color: #fff; border-color: #2563EB; }
+    .btn-att.selected-S { background: #D97706; color: #fff; border-color: #D97706; }
+    .btn-att.selected-A { background: #DC2626; color: #fff; border-color: #DC2626; }
+    /* Thin clean scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #rapor-print-card, #rapor-print-card * { visibility: visible !important; }
+      #rapor-print-card { position: fixed !important; left: 50% !important; top: 24px !important; transform: translateX(-50%) !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; width: 360px !important; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-900 text-slate-800 flex items-center justify-center p-4">
+<body class="min-h-screen antialiased">
 
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-100 transition-all duration-300">
-    <!-- Header Warna Solid -->
-    <div class="bg-blue-900 px-6 py-7 text-center relative">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-semibold tracking-wide uppercase mb-3">
-        Sistem Penilaian & Monitoring
+  <!-- TOAST CONTAINER -->
+  <div id="toast" class="fixed top-4 right-4 z-[100] hidden max-w-sm rounded-xl bg-slatebrand-900 px-4 py-3 text-sm font-medium text-white shadow-xl border border-slatebrand-700 flex items-center gap-2.5"></div>
+
+  <!-- RAPOR BULANAN MODAL (Screenshot & Print Friendly for Parents) -->
+  <div id="rapor-modal" class="fixed inset-0 z-[90] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm flex flex-col gap-3">
+      <div id="rapor-print-card" class="rounded-3xl overflow-hidden bg-white shadow-2xl border border-slate-200"></div>
+      <div class="no-print flex items-center gap-2 justify-center">
+        <button type="button" id="rapor-print-btn" class="flex-1 rounded-2xl bg-slatebrand-900 hover:bg-slatebrand-800 text-white py-2.5 px-4 text-xs font-bold shadow flex items-center justify-center gap-1.5">
+          <i data-lucide="printer" class="h-4 w-4"></i> Cetak / PDF
+        </button>
+        <button type="button" id="rapor-close-btn" class="rounded-2xl bg-white hover:bg-slate-100 text-slatebrand-900 py-2.5 px-5 text-xs font-bold shadow border border-slate-200">
+          Tutup
+        </button>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-        Portal Generus
-      </h1>
-      <p class="text-teal-200 text-sm font-medium mt-1">
-        PPG Wonogiri Timur 1
-      </p>
-      <div class="h-1.5 w-20 bg-amber-500 rounded-full mx-auto mt-4"></div>
+      <p class="no-print text-[11px] text-center text-white/85">Tampilan kartu di atas siap langsung di-screenshot untuk dikirim ke grup/WA orang tua.</p>
     </div>
+  </div>
 
-    <!-- Form Login 6 Kotak -->
-    <div class="p-6 sm:p-8">
-      <div class="text-center mb-6">
-        <h2 class="text-base font-bold text-slate-800">Masukkan Kode Akses (6 Karakter)</h2>
-        <p class="text-xs text-slate-500 mt-1">
-          Akses otomatis menyesuaikan peran: Kurikulum, Desa, atau Pengajar Kelompok.
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#EDF2F7] via-[#E4ECF3] to-[#D8E4EE]">
+    <div class="w-full max-w-md">
+      <div class="rounded-3xl bg-slatebrand-900 text-white p-7 sm:p-8 shadow-2xl border border-slatebrand-700/60">
+        <!-- Window dots subtle motif inspired by reference -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <span class="h-3 w-3 rounded-full bg-[#F87171]"></span>
+            <span class="h-3 w-3 rounded-full bg-[#FBBF24]"></span>
+            <span class="h-3 w-3 rounded-full bg-[#34D399]"></span>
+          </div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slatebrand-100/70 bg-white/10 px-2.5 py-1 rounded-full">Uji Coba v1.0</span>
+        </div>
+
+        <div class="text-center mb-6">
+          <div class="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EDF2F7] text-slatebrand-900 shadow-md">
+            <i data-lucide="graduation-cap" class="h-8 w-8"></i>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white">PORTAL GENERUS</h1>
+          <p class="text-sm font-semibold text-teal-200 mt-0.5">PPG Wonogiri Timur 1</p>
+          <p class="text-xs text-slatebrand-100/80 mt-1">Sistem Evaluasi dan Pemantauan Generus Wonogiri Timur 1</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slatebrand-100/80 mb-1.5 text-center">Masukkan PIN 6 Angka Unik</label>
+            <input
+              id="pin-input"
+              type="password"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="off"
+              placeholder="••••••"
+              class="pin-dot w-full rounded-2xl bg-[#EDF2F7] text-slatebrand-900 text-center text-2xl font-extrabold py-3.5 px-4 outline-none ring-2 ring-transparent focus:ring-teal-300 transition placeholder:text-slate-400"
+            />
+            <p id="login-error" class="text-xs text-rose-300 mt-2 text-center hidden"></p>
+          </div>
+
+          <button type="submit" class="w-full rounded-2xl bg-teal-500 hover:bg-teal-400 text-slatebrand-950 font-bold py-3.5 text-sm transition shadow-lg flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="h-4 w-4"></i>
+            Masuk ke Portal
+          </button>
+        </form>
+
+        <!-- Quick Demo Access Card (white pill style matching reference) -->
+        <div class="mt-6 rounded-2xl bg-[#EDF2F7] text-slatebrand-900 p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wide text-slatebrand-700">Akses Cepat Uji Coba</span>
+            <button type="button" id="toggle-pin-list" class="text-xs font-semibold text-teal-700 hover:underline">Lihat 47 PIN</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-quick-pin="112233" class="rounded-xl bg-white hover:bg-teal-50 border border-slate-200 px-2.5 py-2 text-center transition">
+              <div class="text-[11px] font-bold text-slatebrand-900">PPG</div>
+              <div class="text-[10px] font-mono text-slate-500">112233</div>
+            </button>
+            <button type="button" data-quick-pin="200005" class="rounded-xl bg-white hover:bg-teal-50 border border-slate-200 px-2.5 py-2 text-center transition">
+              <div class="text-[11px] font-bold text-slatebrand-900">Desa</div>
+              <div class="text-[10px] font-mono text-slate-500">200005</div>
+            </button>
+            <button type="button" data-quick-pin="300031" class="rounded-xl bg-white hover:bg-teal-50 border border-slate-200 px-2.5 py-2 text-center transition">
+              <div class="text-[11px] font-bold text-slatebrand-900">Gayam</div>
+              <div class="text-[10px] font-mono text-slate-500">300031</div>
+            </button>
+          </div>
+          <div id="pin-directory" class="hidden mt-3 max-h-48 overflow-y-auto rounded-xl bg-white border border-slate-200 p-2 text-[11px] space-y-1"></div>
+        </div>
+
+        <p class="mt-4 text-[11px] text-center text-slatebrand-100/65">
+          Data contoh lokal (41 Kelompok, 5 Desa, ±750 Generus) — siap disambungkan ke Supabase.
         </p>
       </div>
-
-      <form id="loginForm" class="space-y-6">
-        <div id="pinContainer" class="grid grid-cols-6 gap-2 sm:gap-2.5 justify-center">
-          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
-            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
-          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
-            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
-          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
-            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
-          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
-            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
-          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
-            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
-          <input type="password" maxlength="1" autocomplete="off" inputmode="text"
-            class="pin-box w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-bold uppercase bg-slate-50 border-2 border-slate-300 rounded-xl text-blue-950 focus:outline-none focus:border-teal-600 focus:bg-white transition-all" />
-        </div>
-
-        <div class="flex items-center justify-between text-xs text-slate-500">
-          <button type="button" id="toggleVisibility" class="hover:text-teal-700 font-medium transition">
-            Tampilkan / Sembunyikan Kode
-          </button>
-          <button type="button" id="clearPin" class="hover:text-amber-600 font-medium transition">
-            Bersihkan
-          </button>
-        </div>
-
-        <div id="alertBox" class="hidden p-3 rounded-xl text-xs font-medium"></div>
-
-        <button type="submit" id="btnLogin"
-          class="w-full py-3.5 px-4 bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
-          <span>Masuk ke Dashboard</span>
-        </button>
-      </form>
     </div>
+  </div>
 
-    <!-- Footer -->
-    <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-100 text-center text-xs text-slate-500">
-      Portal Generus &bull; PPG Wonogiri Timur 1
+  <!-- APP SHELL -->
+  <div id="app-view" class="hidden min-h-screen flex">
+    <!-- Mobile backdrop -->
+    <div id="mobile-backdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR (faithful to Desain Web (2).jpg) -->
+    <aside id="sidebar" class="sidebar-transition fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 p-3 flex flex-col -translate-x-full lg:translate-x-0">
+      <div class="flex flex-col h-full rounded-3xl bg-slatebrand-900 text-white shadow-xl border border-slatebrand-700/50 p-3.5 overflow-y-auto">
+        <!-- Top Dots + Collapse button -->
+        <div class="flex items-center justify-between px-1 mb-4">
+          <div class="flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-[#F87171]"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-[#FBBF24]"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-[#34D399]"></span>
+          </div>
+          <button id="collapse-sidebar-btn" title="Ciutkan/Perluas Menu" class="hidden lg:flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/10 text-slatebrand-100/80 transition">
+            <i data-lucide="panel-left-close" class="h-4 w-4"></i>
+          </button>
+          <button id="close-mobile-btn" class="lg:hidden flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/10 text-slatebrand-100/80">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 px-1.5 mb-4">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDF2F7] text-slatebrand-900 font-extrabold text-sm shadow">
+            PG
+          </div>
+          <div class="brand-text min-w-0">
+            <div class="text-sm font-extrabold tracking-tight leading-tight truncate">PORTAL GENERUS</div>
+            <div class="text-[10px] font-medium text-teal-200 truncate">PPG Wonogiri Timur 1</div>
+          </div>
+        </div>
+
+        <!-- Search bar matching reference -->
+        <div class="search-wrap mb-4">
+          <div class="relative">
+            <i data-lucide="search" class="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="sidebar-search" type="text" placeholder="Cari kelompok / generus..." class="w-full rounded-xl bg-[#EDF2F7] text-slatebrand-900 placeholder:text-slate-400 pl-9 pr-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-teal-300" />
+          </div>
+        </div>
+        <button id="search-icon-btn" class="search-icon-only hidden mx-auto mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#EDF2F7] text-slatebrand-900" title="Cari">
+          <i data-lucide="search" class="h-4 w-4"></i>
+        </button>
+
+        <!-- Main Nav Items -->
+        <nav id="main-nav" class="space-y-1 flex-1"></nav>
+
+        <!-- Divider -->
+        <div class="my-3 border-t border-white/15"></div>
+
+        <!-- Floating White Utility Card (signature Desain Web (2).jpg element) -->
+        <div class="rounded-2xl bg-[#EDF2F7] p-2 space-y-0.5 mb-3 shadow-inner">
+          <button data-nav="kurikulum" class="util-item" data-util-nav="kurikulum">
+            <i data-lucide="book-open" class="h-4 w-4 shrink-0"></i>
+            <span class="nav-label truncate">Katalog Materi</span>
+          </button>
+          <button data-nav="pengaturan" class="util-item" data-util-nav="pengaturan">
+            <i data-lucide="settings" class="h-4 w-4 shrink-0"></i>
+            <span class="nav-label truncate">Tutup Buku & CSV</span>
+          </button>
+          <button id="logout-btn" class="util-item text-rose-700 hover:bg-rose-100">
+            <i data-lucide="log-out" class="h-4 w-4 shrink-0"></i>
+            <span class="nav-label truncate">Keluar</span>
+          </button>
+        </div>
+
+        <!-- Profile Footer -->
+        <div class="border-t border-white/15 pt-3 flex items-center gap-2.5 px-1">
+          <div id="user-avatar" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-400 text-slatebrand-950 font-extrabold text-xs">PP</div>
+          <div class="profile-text min-w-0 flex-1">
+            <div id="user-title" class="text-xs font-bold text-white truncate">Bid. Kurikulum</div>
+            <div id="user-subtitle" class="text-[10px] text-slatebrand-100/75 truncate">Wonogiri Timur 1</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-[#EDF2F7]/90 backdrop-blur border-b border-slatebrand-100 px-4 sm:px-6 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="open-mobile-btn" class="lg:hidden flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-slatebrand-100 text-slatebrand-900 shadow-sm">
+              <i data-lucide="menu" class="h-5 w-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slatebrand-900 leading-none">PORTAL GENERUS</h1>
+                <span id="role-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slatebrand-900 text-teal-200">PPG</span>
+              </div>
+              <p class="text-[11px] sm:text-xs font-medium text-slatebrand-600 mt-0.5 truncate">PPG Wonogiri Timur 1 — Sistem Evaluasi dan Pemantauan Generus Wonogiri Timur 1</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Period selector -->
+            <div class="flex items-center gap-1.5 bg-white border border-slatebrand-100 rounded-xl px-2.5 py-1.5 shadow-sm">
+              <i data-lucide="calendar" class="h-3.5 w-3.5 text-slatebrand-700"></i>
+              <select id="period-select" class="text-xs font-semibold text-slatebrand-900 bg-transparent outline-none cursor-pointer">
+                <option value="2026-12">Desember 2026 (Berjalan)</option>
+                <option value="2026-11">November 2026 (Terkunci)</option>
+                <option value="SEM2-2026">Semester 2 (Jul–Des 2026)</option>
+                <option value="TAHUN-2026">Rekap Tahun 2026</option>
+              </select>
+            </div>
+            <span id="lock-status-badge" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+              <i data-lucide="unlock" class="h-3.5 w-3.5"></i> Aktif
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Workspace -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5"></main>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://dujusiauekyiamcdgfdq.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_-qsTzNw9Am-DBhHEW4bOcA_42YCdlwI';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // =========================================================================
+    // EMBEDDED GROUNDED DATA FROM UPLOADED EXCEL FILES
+    // =========================================================================
+    const SEED = {"desa": [{"nama": "JATIPURNO (BARAT)", "pin": "200001"}, {"nama": "JATIPURNO TIMUR", "pin": "200002"}, {"nama": "BALEPANJANG (BARAT)", "pin": "200003"}, {"nama": "BALEPANJANG TIMUR", "pin": "200004"}, {"nama": "JATIPURWO", "pin": "200005"}], "kelompok": [{"desa": "JATIPURNO (BARAT)", "nama": "BAIRUHA'", "pin": "300001"}, {"desa": "JATIPURNO (BARAT)", "nama": "KDR BARAT", "pin": "300002"}, {"desa": "JATIPURNO (BARAT)", "nama": "KDR TIMUR", "pin": "300003"}, {"desa": "JATIPURNO (BARAT)", "nama": "KURYO BARAT", "pin": "300004"}, {"desa": "JATIPURNO (BARAT)", "nama": "KURYO TIMUR 1", "pin": "300005"}, {"desa": "JATIPURNO (BARAT)", "nama": "KURYO TIMUR 2", "pin": "300006"}, {"desa": "JATIPURNO (BARAT)", "nama": "PULE AL-BARRU", "pin": "300007"}, {"desa": "JATIPURNO (BARAT)", "nama": "PULE ASSOFFA", "pin": "300008"}, {"desa": "JATIPURNO (BARAT)", "nama": "WATANGSONO", "pin": "300009"}, {"desa": "JATIPURNO TIMUR", "nama": "JOHO", "pin": "300010"}, {"desa": "JATIPURNO TIMUR", "nama": "KERTAK", "pin": "300011"}, {"desa": "JATIPURNO TIMUR", "nama": "MIRAHAN", "pin": "300012"}, {"desa": "JATIPURNO TIMUR", "nama": "TAWANG", "pin": "300013"}, {"desa": "JATIPURNO TIMUR", "nama": "TAWING", "pin": "300014"}, {"desa": "JATIPURNO TIMUR", "nama": "WATUGEDE", "pin": "300015"}, {"desa": "BALEPANJANG (BARAT)", "nama": "BLP SELATAN", "pin": "300016"}, {"desa": "BALEPANJANG (BARAT)", "nama": "BLP UTARA", "pin": "300017"}, {"desa": "BALEPANJANG (BARAT)", "nama": "PAGAH (TIMUR)", "pin": "300018"}, {"desa": "BALEPANJANG (BARAT)", "nama": "PAGAH BARAT", "pin": "300019"}, {"desa": "BALEPANJANG (BARAT)", "nama": "PUNTHUK", "pin": "300020"}, {"desa": "BALEPANJANG (BARAT)", "nama": "SENENG BARAT", "pin": "300021"}, {"desa": "BALEPANJANG TIMUR", "nama": "GEMPOL", "pin": "300022"}, {"desa": "BALEPANJANG TIMUR", "nama": "JAMBANGAN", "pin": "300023"}, {"desa": "BALEPANJANG TIMUR", "nama": "PENCIL", "pin": "300024"}, {"desa": "BALEPANJANG TIMUR", "nama": "PUCUNG", "pin": "300025"}, {"desa": "BALEPANJANG TIMUR", "nama": "SENENG", "pin": "300026"}, {"desa": "BALEPANJANG TIMUR", "nama": "SENENG TIMUR", "pin": "300027"}, {"desa": "BALEPANJANG TIMUR", "nama": "SEPER", "pin": "300028"}, {"desa": "BALEPANJANG TIMUR", "nama": "TOPENG", "pin": "300029"}, {"desa": "JATIPURWO", "nama": "DOYO", "pin": "300030"}, {"desa": "JATIPURWO", "nama": "GAYAM", "pin": "300031"}, {"desa": "JATIPURWO", "nama": "GEDANGAN", "pin": "300032"}, {"desa": "JATIPURWO", "nama": "GEMAWANG", "pin": "300033"}, {"desa": "JATIPURWO", "nama": "JATIPURWO", "pin": "300034"}, {"desa": "JATIPURWO", "nama": "KARANG", "pin": "300035"}, {"desa": "JATIPURWO", "nama": "KOPENAN-1", "pin": "300036"}, {"desa": "JATIPURWO", "nama": "KOPENAN-2", "pin": "300037"}, {"desa": "JATIPURWO", "nama": "MENER", "pin": "300038"}, {"desa": "JATIPURWO", "nama": "MURUH", "pin": "300039"}, {"desa": "JATIPURWO", "nama": "NGAWIT", "pin": "300040"}, {"desa": "JATIPURWO", "nama": "TULUNG", "pin": "300041"}], "syllabus": {"PAUD": {"bta": ["Huruf Alif s.d Tsa'", "Huruf Jim s.d Kho'", "Huruf Dal dan Dzal", "Huruf Ro' dan Zain", "Huruf Sin dan Syin", "Huruf Shod dan Dlot", "Huruf Tho' dan Dho'", "Huruf 'Ain dan Ghoin"], "hafalan_quran": ["Al-Fatihah", "Q.S. An-Naas"], "hafalan_doa": ["Asmaul-Husna 1-10", "Doa ketika akan makan dan selesai makan", "Doa ketika akan tidur dan setelah bangun tidur"], "keilmuan": ["Dasar-dasar Aqidah", "Mengetahui perbuatan baik yang berpahala dan memasukkan ke surga", "Mengetahui Perbuatan jelek yang berdosa dan memasukkan ke neraka", "Mengetahui kewajiban beribadah kepada Allah", "Rukun iman, rukun Islam dan Ihsan", "Mengetahui dan hafal rukun iman"], "ibadah": ["Mempraktikkan wudhu beserta doa sebelum dan sesudahnya", "Mempraktikkan sholat beserta bacaan dan doanya"], "akhlaq": ["Mengenal sifat jujur, amanah, mujhid-muzhid (Enam Thobiat Luhur)", "Tatakrama ta'dhim dan berbuat baik kepada orang tua", "Mengenal sifat- sifat yang baik: bersyukur, ta'dhim, taat, dermawan/berbagi, pemaaf, kasih sayang, semangat, ramah tamah, sopan santun", "Tatakrama menghormati saudara yang lebih tua dan menyayangi saudara yang lebih muda", "Mengenal akhlaq tercela yang harus dihindari: amarah, dendam, iri hati, bohong, kikir/ pelit, serakah/rakus,menghina, mencela, meremehkan, bertengkar, menganiaya, mencuri, menggasap, merusak, jahil/usil, mengumpat/misuh", "Tatakrama menghormati guru dan mubaligh- mubalighot"], "kemandirian": ["Makan- minum secara mandiri", "Mandi secara mandiri", "Buang air (kencing dan berak) secara mandiri"]}, "SD 1": {"bta": ["Tilawati Jilid 1 hal. 1-2", "Tilawati Jilid 1 hal. 3-4", "Tilawati Jilid 1 hal. 5-6", "Tilawati Jilid 1 hal. 7-8", "Tilawati Jilid 1 hal. 9-10", "Tilawati Jilid 1 hal. 21-22", "Tilawati Jilid 1 hal. 23-24", "Tilawati Jilid 1 hal. 25-26"], "hafalan_quran": ["QS. An-Naas", "QS. Al-Falaq", "QS. Al-Ikhlash", "QS. Al-Lahab", "QS. AN-Nashr", "QS. Al-Kafiruun", "Qs. Al-Kaustar"], "hafalan_doa": ["Asmaul Husna 1-30", "Doa ketika akan tidur dan bangun tidur", "Doa dan Dzikir Sesudah Sholat", "Doa ketika akan makan dan selesai makan", "Doa Ketetapan Iman", "Doa kebaikan dunia dan akhirat", "Doa Minta Ilmu yang Bermanfaat"], "keilmuan": ["Dasar-dasar Aqidah", "Mengetahui perbuatan baik yang berpahala dan memasukkan ke Surga", "Mengetahui perbuatan jelek yang berdosa dan memasukkan ke Neraka", "Rukun Iman, rukun Islam dan Ihsan", "Mengetahui dan hafal enam alam kehidupan manusia (alam ruh, alam rahim, alam dunia, alam kubur, alam kiamat, alam akhirat)", "Pengertian Qur'an Hadist Jamaah", "Mengetahui kewajiban beribadah kepada Allah berdasarkan Al-Qur'an dan Al-Hadist"], "ibadah": ["Mempraktikkan wudhu beserta doa sebelum dan sesudahnya", "Mempraktikkan sholat beserta bacaan dan doanya", "Mempraktikkan menjaga kesucian (mengenal suci najis)"], "akhlaq": ["Mengenal sifat jujur, amanah, mujhid-muzhid (Enam Thobiat Luhur)", "Tatakrama ta'dhim dan berbuat baik kepada orang tua", "Mengenal Sifat-sifat yang baik : bersyukur, ta'dim, ta'at, dermawan/berbagi, pemaaf, kasih sayang, semangat, ramah tamah, sopan-santun", "Tatakrama menghormati saudara yang lebih tua dan menyayangi saudara yang lebih muda", "Mengenal Akhlaq tercela yang harus dihindari: Amarah, dendam, iri hati, bohong, kikir, pelit, serakah/rakus, menghina, mencela, meremehkan, bertengkar, menganiaya, mencuri, menggasap, merusak, jahil/usil, mengumpat/misuh", "Tatakrama ketika menghormati guru dan mubaligh-mubalighot", "Tatakrama bergaul dengan teman", "Tatakrama ketika di masjid"], "kemandirian": ["Makan- minum secara mandiri", "Mandi secara mandiri", "Buang air kecil dan berak secara mandiri", "Memakai pakaian dengan benar"]}, "SD 2": {"bta": ["Tilawati Jilid 3 hal. 1-2", "Tilawati Jilid 3 hal. 3-4", "Tilawati Jilid 3 hal. 5-6", "Tilawati Jilid 3 hal. 7-8", "Tilawati Jilid 3 hal. 9-10", "Tilawati Jilid 3 hal. 11-12", "Tilawati Jilid 3 hal. 13-14", "Tilawati Jilid 3 hal. 15-16"], "hafalan_quran": ["QS. An-Naas", "QS. Al-Falaq", "QS. Al-Ikhlash", "QS. Al-Lahab", "QS. AN-Nashr", "QS. Al-Kafiruun", "Qs. Al-Kaustar", "QS. Al-Ma'un"], "hafalan_doa": ["Asmaul Husna 1 sampai 50", "Doa ketika akan tidur dan bangun tidur", "Doa ketika akan makan dan setelah makan", "Doa kebaikan dunia dan akhirat", "Asmaul Husna 1-50", "Doa untuk kedua orang tua", "Doa masuk dan keluar WC", "Doa mohon kesabaran"], "keilmuan": ["Dasar-dasar Aqidah", "Mengetahui perbuatan baik yang berpahala dan memasukkan ke Surga", "Mengetahui perbuatan jelek yang berdosa dan memasukkan ke Neraka", "Rukun Iman, rukun Islam dan Ihsan", "Mengetahui dan hafal enam alam kehidupan manusia (alam ruh, alam rahim, alam dunia, alam kubur, alam kiamat, alam akhirat)", "Pengertian Qur'an Hadist Jamaah", "Mengetahui rukun iman", "Mengetahui rukun islam"], "ibadah": ["Mempraktikkan wudhu beserta doa sebelum dan sesudahnya", "Mempraktikkan sholat beserta bacaan dan doanya", "Mempraktikkan menjaga kesucian (mengenal suci najis)"], "akhlaq": ["Mengenal sifat jujur, amanah, mujhid-muzhid (Enam Thobiat Luhur)", "Tatakrama ta'dhim dan berbuat baik kepada orang tua", "Mengenal Sifat-sifat yang baik : bersyukur, ta'dim, ta'at, dermawan/berbagi, pemaaf, kasih sayang, semangat, ramah tamah, sopan-santun", "Tatakrama menghormati saudara yang lebih tua dan menyayangi saudara yang lebih muda", "Mengenal Akhlaq tercela yang harus dihindari: Amarah, dendam, iri hati, bohong, kikir, pelit, serakah/rakus, menghina, mencela, meremehkan, bertengkar, menganiaya, mencuri, menggasap, merusak, jahil/usil, mengumpat/misuh", "Tatakrama ketika menghormati guru dan mubaligh-mubalighot", "Tatakrama bergaul dengan teman", "Tatakrama ketika di masjid"], "kemandirian": ["Makan- minum secara mandiri", "Mandi secara mandiri", "Buang air kecil dan berak secara mandiri", "Memakai pakaian dengan benar", "Menempatkan pakaian bersihdan kotor pada tempatnya (tidak berserakan)", "Menyiapkan peralatan sekolah dan mengaji secara mandiri"]}, "SD 3": {"bta": ["Tilawati Jilid 5 hal. 1-2", "Tilawati Jilid 5 hal. 3-4", "Tilawati Jilid 5 hal. 5-6", "Tilawati Jilid 5 hal. 7-8", "Tilawati Jilid 5 hal. 9-10", "Tilawati Jilid 5 hal. 11-12", "Tilawati Jilid 5 hal. 13-14", "Tilawati Jilid 5 hal. 15-16"], "hafalan_quran": ["QS. An-Naas", "QS. Al-Falaq", "QS. Al-Ikhlash", "QS. Al-Lahab", "QS. AN-Nashr", "QS. Al-Kafirun", "QS. Al-Kautsar", "QS. Al-Ma'un"], "hafalan_doa": ["Asmaul Husna 1 sampai 70", "Doa ketika akan tidur dan bangun tidur", "Doa ketika akan makan dan setelah makan", "Asmaul Husna 1-70", "Doa kebaikan dunia dan akhirat", "Doa untuk kedua orang tua", "Doa masuk dan keluar WC", "Doa Pagi dan Sore"], "keilmuan": ["Dasar-dasar Aqidah", "Mengetahui perbuatan baik yang berpahala dan memasukkan ke Surga", "Mengetahui perbuatan jelek yang berdosa dan memasukkan ke neraka", "Rukun iman, rukun islam dan ihsan", "Mengetahui 6 alam kehidupan manusia (alam ruh, alam rahim, alam dunia, alam kubur, alam qiyamat, dan alam akhirat)", "Pengertian Qur'an Hadist Jamaah", "Mengetahui tujuan ibadah (niat mencari surga dan selamat dari neraka)", "Mengetahui kewajiban beribadah kepada Alloh berdasarkan al-Qur'an dan al-Hadist"], "ibadah": ["Mempraktikkan wudhu beserta doa sebelum dan sesudahnya", "Mempraktikkan sholat beserta bacaan dan doanya", "Mempraktikkan menjaga kesucian (mengenal suci najis)", "Mempraktikkan cara buang air kecil (kencing) dan air besar (berak)"], "akhlaq": ["Mengenal sifat jujur, amanah, mujhid-muzhid (Enam Thobiat Luhur)", "Tatakrama ta'dhim dan berbuat baik kepada orang tua", "Tatakrama menghormati saudara yang lebih tua dan menyayangi saudara yang lebih muda", "Mengenal Sifat-sifat yang baik : bersyukur, ta'dim, ta'at, dermawan/berbagi, pemaaf, kasih sayang, semangat, ramah tamah, sopan-santun", "Tatakrama menghormatiguru dan mubaligh-mubalighot", "Tatakrama bergaul dengan teman", "Mengenal Akhlaq tercela yang harus dihindari: Amarah, dendam, iri hati, bohong, kikir, pelit, serakah/rakus, menghina, mencela, meremehkan, bertengkar, menganiaya, mencuri, menggasap, merusak, jahil/usil, mengumpat/misuh", "Tatakrama ketika di masjid"], "kemandirian": ["Makan- minum secara mandiri", "Mandi secara mandiri", "Buang air (kencing dan berak) secara mandiri", "Memakai pakaian dengan benar", "Menempatkan pakaian bersih dan kotor pada tempatnya (tidak berserakan)", "Menyiapkan peralatan sekolah dan mengaji secara mandiri", "Berlatih mengatur waktu ibadah, mengaji, belajar, bermain dan istirahat"]}, "SD 4": {"bta": ["QS. An-naba 1-20", "QS. An-naba 23-40", "QS. An-nazi'at 1-23", "QS. An-nazi'at 24-46", "QS. Abasa 1-22", "Pembiasan Materi (Menulis dan Hafalan)", "Tajwid", "Hukum Idzhar Halqi"], "hafalan_quran": ["QS. An-Naas", "QS. Al- Bayyinah 1-2", "QS. Al-Falaq", "QS. Al- Bayyinah 3", "QS. Al-Ikhlas", "QS. Al- Bayyinah 4", "QS. Al-Lahab", "QS. Al- Bayyinah 5"], "hafalan_doa": ["Asmaul Husna", "Doa dan dzikir setelah sholat", "Doa ketetapan iman", "Doa minta ilmu yang manfaat", "Doa mohon kesabaran", "Doa mohon kesehatan", "Doa ketika bersin", "Doa ketika ada angin kencang"], "keilmuan": ["Dasar-dasar Aqidah", "Mengetahui perbuatan baik yang berpahala dan memasukkan ke Surga", "Mengetahui perbuatan jelek yang berdosa dan memasukkan ke neraka", "Rukun iman, rukun islam dan ihsan", "Pengertian Qur’an Hadits Jamaah", "Mengetahui 6 alam kehidupan manusia (alam ruh, alam rahim, alam dunia, alam kubur, alam qiyamat, dan alam akhirat)", "Mengetahui tujuan ibadah (niat mencari surga dan selamat dari neraka)", "Ilmu manqul, musnad, muttashil"], "ibadah": ["Mempraktikkan wudhu beserta doa sebelum dan sesudahnya", "Mempraktikkan sholat beserta bacaan dan doanya", "Mempraktikkan menjaga kesucian (mengenal suci najis)", "Mempraktikkan cara buang air kecil (kencing) dan air besar (berak)", "Mempraktikkan cara mensucikan najis setelah kencing dan berak"], "akhlaq": ["Mengenal sifat jujur, amanah, mujhid-muzhid (Enam Thobiat Luhur)", "Tatakrama ta'dhim dan berbuat baik kepada orang tua", "Tatakrama menghormati saudara yang lebih tua dan menyayangi saudara yang lebih muda", "Tertanam Sifat-sifat yang baik : bersyukur, ta'dim, ta'at, dermawan/berbagi, pemaaf, kasih sayang, semangat, ramah tamah, sopan-santun", "Tatakrama menghormatiguru dan mubaligh-mubalighot", "Tatakrama bergaul dengan teman", "Tatakrama ketika di masjid", "Tatakrama ketika di tempat pengajian dan sekolah"], "kemandirian": ["Makan- minum secara mandiri", "Mandi secara mandiri", "Buang air (kencing dan berak) secara mandiri", "Memakai pakaian dengan benar", "Menempatkan pakaian bersih dan kotor pada tempatnya (tidak berserakan)", "Menyiapkan peralatan sekolah dan mengaji secara mandiri", "Membiasakan mengatur waktu ibadah, mengaji, belajar, bermain, dan beristirahat", "Mencuci peralatan makan sendiri (piring, sendok, gelas, dll)"]}, "SD 5": {"bta": ["QS. Al-baqarah 253-260", "QS. Al-baqarah 261-269", "QS. Al-baqarah 270-281", "QS. Al-baqarah 282-286", "QS. Al-imron 1-9", "Pembiasan Materi (Menulis dan Hafalan)", "Tajwid", "Idghom Mimi"], "hafalan_quran": ["QS. An-Naas", "QS. Al-Falaq", "QS. Al-Ikhlas", "QS. Ad-Dhuha 1-2", "QS. Al-Lahab", "QS. AN-Nashr", "QS. Ad-Dhuha 3-4", "QS. Al-Kafiruun"], "hafalan_doa": ["Asmaul Husna", "Doa dan dzikir setelah sholat", "Doa minta ilmu yang manfaat", "Doa minta ilham yang baik", "Doa masuk dan keluar rumah", "Doa pagi dan sore", "Doa masuk dan keluar masjid", "Doa memakai pakaian"], "keilmuan": ["Dasar-dasar Aqidah", "Al-Qur'an", "QS. Al-Balad 1-5", "QS. Al-Balad 6-10", "QS. Al-Balad 11-15", "QS. Al-Balad 16-20", "QS. Syams 1-5", "Mengetahui perbuatan baik yang berpahala dan memasukkan ke surga"], "ibadah": ["Mempraktikkan wudhu beserta doa sebelum dan sesudahnya", "Mempraktikkan sholat beserta bacaan dan doanya", "Mempraktikkan menjaga kesucian (mengenal suci najis)", "Mempraktikkan cara buang air kecil (kencing) dan air besar (berak)", "Mempraktikkan cara mensucikan najis setelah kencing dan berak"], "akhlaq": ["Mengenal sifat jujur, amanah, mujhid-muzhid (Enam Thobiat Luhur)", "Tatakrama ta'dhim dan berbuat baik kepada orang tua", "Tatakrama menghormati saudara yang lebih tua dan menyayangi saudara yang lebih muda", "Tertanam Sifat-sifat yang baik : bersyukur, ta'dim, ta'at, dermawan/berbagi, pemaaf, kasih sayang, semangat, ramah tamah, sopan-santun", "Tatakrama menghormati guru dan mubaligh-mubalighot", "Tatakrama bergaul dengan teman", "Tatakrama ketika di masjid", "Tatakrama ketika di tempat pengajian dan sekolah"], "kemandirian": ["Makan- minum secara mandiri", "Mandi secara mandiri", "Buang air (kencing dan berak) secara mandiri", "Memakai pakaian dengan benar", "Menempatkan pakaian bersih dan kotor pada tempatnya (tidak berserakan)", "Menyiapkan peralatan sekolah dan mengaji secara mandiri", "Membiasakan mengatur waktu ibadah, mengaji, belajar, bermain, dan beristirahat", "Mencuci peralatan makan sendiri (piring, sendok, gelas, dll)"]}, "SD 6": {"bta": ["Al-Qur'an sesuai jadwal kelompok"], "hafalan_quran": ["Juz 30 / Surat pilihan"], "hafalan_doa": ["Doa harian & dalil pilihan"], "keilmuan": ["Tajwid & Makna Al-Qur'an", "Makna Al-Hadits / Keilmuan & Faham Jama'ah"], "ibadah": ["Praktik wudhu, tayammum & sholat wajib", "Praktik adzan, iqomah & dzikir"], "akhlaq": ["29 Karakter Luhur (Rukun, Kompak, Kerjasama yang baik)", "Tata krama kepada orang tua, guru & sesama"], "kemandirian": ["Disiplin waktu & tanggung jawab pribadi", "Keterampilan dasar kemandirian"]}, "SMP 7": {"bta": ["Al-Qur'an sesuai jadwal kelompok"], "hafalan_quran": ["Juz 30 / Surat pilihan"], "hafalan_doa": ["Doa harian & dalil pilihan"], "keilmuan": ["Tajwid & Makna Al-Qur'an", "Makna Al-Hadits / Keilmuan & Faham Jama'ah"], "ibadah": ["Praktik wudhu, tayammum & sholat wajib", "Praktik adzan, iqomah & dzikir"], "akhlaq": ["29 Karakter Luhur (Rukun, Kompak, Kerjasama yang baik)", "Tata krama kepada orang tua, guru & sesama"], "kemandirian": ["Disiplin waktu & tanggung jawab pribadi", "Keterampilan dasar kemandirian"]}, "SMP 8": {"bta": ["Al-Qur'an sesuai jadwal kelompok"], "hafalan_quran": ["Juz 30 / Surat pilihan"], "hafalan_doa": ["Doa harian & dalil pilihan"], "keilmuan": ["Tajwid & Makna Al-Qur'an", "Makna Al-Hadits / Keilmuan & Faham Jama'ah"], "ibadah": ["Praktik wudhu, tayammum & sholat wajib", "Praktik adzan, iqomah & dzikir"], "akhlaq": ["29 Karakter Luhur (Rukun, Kompak, Kerjasama yang baik)", "Tata krama kepada orang tua, guru & sesama"], "kemandirian": ["Disiplin waktu & tanggung jawab pribadi", "Keterampilan dasar kemandirian"]}, "SMP 9": {"bta": ["Al-Qur'an sesuai jadwal kelompok"], "hafalan_quran": ["Juz 30 / Surat pilihan"], "hafalan_doa": ["Doa harian & dalil pilihan"], "keilmuan": ["Tajwid & Makna Al-Qur'an", "Makna Al-Hadits / Keilmuan & Faham Jama'ah"], "ibadah": ["Praktik wudhu, tayammum & sholat wajib", "Praktik adzan, iqomah & dzikir"], "akhlaq": ["29 Karakter Luhur (Rukun, Kompak, Kerjasama yang baik)", "Tata krama kepada orang tua, guru & sesama"], "kemandirian": ["Disiplin waktu & tanggung jawab pribadi", "Keterampilan dasar kemandirian"]}, "SMA/SMK": {"bta": ["Tadarus & Tahsin Al-Qur'an (Juz 1–30)"], "hafalan_quran": ["Surat pilihan & murojaah Juz 30"], "hafalan_doa": ["Do'a harian, sholat jenazah & dalil pilihan"], "keilmuan": ["Tajwid lanjutan & Makna Al-Qur'an", "Makna Al-Hadits & Faham Jama'ah", "Keilmuan & wawasan kebangsaan"], "ibadah": ["Praktik imam sholat, khutbah & kepengurusan ibadah"], "akhlaq": ["29 Karakter Luhur (Jujur, Amanah, Mujhid-Muzhid, Rukun, Kompak)"], "kemandirian": ["Wirausaha, manajemen waktu & persiapan karir"]}, "Pranikah": {"bta": ["Tadarus & Tahsin Al-Qur'an"], "hafalan_quran": ["Murojaah hafalan surat pilihan"], "hafalan_doa": ["Doa keluarga sakinah, dalil pernikahan & parenting"], "keilmuan": ["Makna Al-Qur'an & Al-Hadits bab keluarga", "Keilmuan, Faham Jama'ah & Fiqih munakahat"], "ibadah": ["Praktik ibadah keluarga & memimpin jamaah"], "akhlaq": ["29 Karakter Luhur dalam rumah tangga & bermasyarakat"], "kemandirian": ["Perencanaan ekonomi keluarga & kemandirian hidup"]}}};
 
-    const inputs = Array.from(document.querySelectorAll('.pin-box'));
-    const form = document.getElementById('loginForm');
-    const alertBox = document.getElementById('alertBox');
-    const btnLogin = document.getElementById('btnLogin');
-    const toggleBtn = document.getElementById('toggleVisibility');
-    const clearBtn = document.getElementById('clearPin');
+    const PPG_ACCOUNT = { role: 'PPG', desa: 'ALL', kelompok: 'ALL', pin: '112233', label: 'Bid. Kurikulum PPG' };
+    const ALL_ACCOUNTS = [
+      PPG_ACCOUNT,
+      ...SEED.desa.map(d => ({ role: 'DESA', desa: d.nama, kelompok: 'ALL', pin: d.pin, label: 'Desa ' + d.nama })),
+      ...SEED.kelompok.map(k => ({ role: 'KELOMPOK', desa: k.desa, kelompok: k.nama, pin: k.pin, label: 'Kel. ' + k.nama }))
+    ];
 
-    // Fokus otomatis ke kotak pertama
-    inputs[0].focus();
+    const JENJANG_LIST = ['Caberawit', 'Praremaja', 'Remaja', 'Pranikah'];
+    const KELAS_BY_JENJANG = {
+      'Caberawit': ['PAUD', 'SD 1', 'SD 2', 'SD 3', 'SD 4', 'SD 5', 'SD 6'],
+      'Praremaja': ['SMP 7', 'SMP 8', 'SMP 9'],
+      'Remaja': ['SMA/SMK'],
+      'Pranikah': ['Pranikah']
+    };
+    const MATERI2_CATEGORIES = [
+      'Tajwid',
+      "Makna Al-Qur'an",
+      'Makna Al-Hadits',
+      'Keilmuan & Kefahaman',
+      'Praktik Ibadah',
+      '29 Karakter',
+      'Kemandirian'
+    ];
 
-    inputs.forEach((input, idx) => {
-      input.addEventListener('input', (e) => {
-        const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        e.target.value = val;
+    const FIRST_NAMES_L = ['Ahmad', 'Rizki', 'Fajar', 'Dimas', 'Bagus', 'Arif', 'Rafi', 'Iqbal', 'Naufal', 'Hafizh', 'Gilang', 'Reza', 'Aditya', 'Yusuf', 'Zidan', 'Bilal', 'Ilham', 'Dafa', 'Salman', 'Galih', 'Yoga', 'Taufik', 'Farhan', 'Malik', 'Bima'];
+    const FIRST_NAMES_P = ['Aisyah', 'Fatimah', 'Nadia', 'Putri', 'Zahra', 'Siti', 'Rina', 'Lestari', 'Salma', 'Hana', 'Nisa', 'Aulia', 'Dina', 'Rahma', 'Safira', 'Tari', 'Vina', 'Wulan', 'Yanti', 'Khansa', 'Intan', 'Dewi', 'Cahya', 'Amira', 'Bunga'];
+    const LAST_NAMES = ['Pratama', 'Saputra', 'Wijaya', 'Hidayat', 'Nugroho', 'Santoso', 'Kurniawan', 'Setiawan', 'Ramadhan', 'Sari', 'Azzahra', 'Puspita', 'Maharani', 'Utami', 'Rahayu', 'Handayani', 'Fauzi', 'Hakim', 'Mubarok', 'Sholeh'];
 
-        if (val && idx < inputs.length - 1) {
-          inputs[idx + 1].focus();
-        }
-
-        // Otomatis submit jika 6 kotak sudah terisi penuh
-        const fullCode = getCode();
-        if (fullCode.length === 6) {
-          form.requestSubmit();
-        }
-      });
-
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && !e.target.value && idx > 0) {
-          inputs[idx - 1].focus();
-          inputs[idx - 1].value = '';
-        }
-      });
-
-      input.addEventListener('paste', (e) => {
-        e.preventDefault();
-        const pasted = (e.clipboardData.getData('text') || '')
-          .toUpperCase()
-          .replace(/[^A-Z0-9]/g, '')
-          .slice(0, 6);
-
-        pasted.split('').forEach((char, i) => {
-          if (inputs[i]) inputs[i].value = char;
-        });
-
-        const nextIdx = Math.min(pasted.length, inputs.length - 1);
-        inputs[nextIdx].focus();
-
-        if (pasted.length === 6) {
-          form.requestSubmit();
-        }
-      });
-    });
-
-    toggleBtn.addEventListener('click', () => {
-      const isPassword = inputs[0].type === 'password';
-      inputs.forEach(inp => inp.type = isPassword ? 'text' : 'password');
-    });
-
-    clearBtn.addEventListener('click', () => {
-      inputs.forEach(inp => inp.value = '');
-      hideAlert();
-      inputs[0].focus();
-    });
-
-    function getCode() {
-      return inputs.map(i => i.value.trim().toUpperCase()).join('');
+    // Deterministic seeded PRNG so numbers stay consistent across reloads
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
     }
 
-    function showAlert(msg, type = 'error') {
-      alertBox.textContent = msg;
-      alertBox.className = 'p-3 rounded-xl text-xs font-medium block ' + (
-        type === 'error'
-          ? 'bg-red-50 text-red-700 border border-red-200'
-          : 'bg-teal-50 text-teal-800 border border-teal-200'
-      );
-    }
+    function generateSampleGenerus() {
+      const rand = mulberry32(20261218);
+      const list = [];
+      let gid = 1;
 
-    function hideAlert() {
-      alertBox.className = 'hidden';
-      alertBox.textContent = '';
-    }
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      hideAlert();
-
-      const kode = getCode();
-      if (kode.length < 6) {
-        showAlert('Silakan lengkapi 6 karakter kode akses terlebih dahulu.');
-        return;
-      }
-
-      btnLogin.disabled = true;
-      btnLogin.textContent = 'Memeriksa kode akses...';
-
-      try {
-        const { data, error } = await db
-          .from('akses_pengguna')
-          .select('*')
-          .eq('kode_akses', kode)
-          .eq('aktif', true)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        if (!data) {
-          showAlert('Kode akses tidak ditemukan atau tidak aktif. Periksa kembali kode Anda.');
-          btnLogin.disabled = false;
-          btnLogin.innerHTML = '<span>Masuk ke Dashboard</span>';
+      SEED.kelompok.forEach((k) => {
+        if (k.nama === 'GAYAM') {
+          // Exact example requested by user: 9 generus in Kelompok Gayam
+          const gayamSeed = [
+            { nama: 'Aisyah Putri Rahayu', jenjang: 'Caberawit', kelas: 'PAUD', jk: 'P' },
+            { nama: 'Ahmad Zidan Pratama', jenjang: 'Caberawit', kelas: 'SD 4', jk: 'L' },
+            { nama: 'Dimas Rizki Saputra', jenjang: 'Praremaja', kelas: 'SMP 7', jk: 'L' },
+            { nama: 'Farhan Hakim Nugroho', jenjang: 'Remaja', kelas: 'SMA/SMK', jk: 'L' },
+            { nama: 'Salma Azzahra Sari', jenjang: 'Remaja', kelas: 'SMA/SMK', jk: 'P' },
+            { nama: 'Naufal Ilham Hidayat', jenjang: 'Remaja', kelas: 'SMA/SMK', jk: 'L' },
+            { nama: 'Yusuf Mubarok Sholeh', jenjang: 'Pranikah', kelas: 'Pranikah', jk: 'L' },
+            { nama: 'Fatimah Khansa Utami', jenjang: 'Pranikah', kelas: 'Pranikah', jk: 'P' },
+            { nama: 'Reza Fauzi Setiawan', jenjang: 'Pranikah', kelas: 'Pranikah', jk: 'L' }
+          ];
+          gayamSeed.forEach(s => {
+            list.push(makeGenerusRecord(gid++, k.desa, k.nama, s.nama, s.jenjang, s.kelas, s.jk, rand));
+          });
           return;
         }
 
-        // Simpan sesi aktif di browser
-        sessionStorage.setItem('portal_generus_user', JSON.stringify(data));
-        showAlert(`Berhasil masuk sebagai ${data.nama_akun}. Mengalihkan...`, 'success');
+        // Target ~750 total (~500 Caberawit + ~250 non-Caberawit across 41 kelompok)
+        // Remaining 40 kelompok: ~12-13 Caberawit, ~6 non-Caberawit => ~498 + ~241 + 9 = ~748 total
+        const nCabe = 11 + Math.floor(rand() * 4); // 11..14
+        const nPra = 2 + (rand() > 0.55 ? 1 : 0);
+        const nRem = 2 + (rand() > 0.65 ? 1 : 0);
+        const nNik = 1 + (rand() > 0.5 ? 1 : 0);
 
-        setTimeout(() => {
-          if (data.role === 'kurikulum') {
-            window.location.href = 'kurikulum.html';
-          } else if (data.role === 'desa') {
-            window.location.href = 'desa.html';
-          } else {
-            window.location.href = 'guru.html';
+        const addBatch = (count, jenjang) => {
+          const klsList = KELAS_BY_JENJANG[jenjang];
+          for (let i = 0; i < count; i++) {
+            const jk = rand() > 0.5 ? 'L' : 'P';
+            const fn = jk === 'L'
+              ? FIRST_NAMES_L[Math.floor(rand() * FIRST_NAMES_L.length)]
+              : FIRST_NAMES_P[Math.floor(rand() * FIRST_NAMES_P.length)];
+            const ln = LAST_NAMES[Math.floor(rand() * LAST_NAMES.length)];
+            const kelas = klsList[Math.floor(rand() * klsList.length)];
+            list.push(makeGenerusRecord(gid++, k.desa, k.nama, `${fn} ${ln}`, jenjang, kelas, jk, rand));
           }
-        }, 500);
-      } catch (err) {
-        console.error(err);
-        showAlert('Gagal terhubung ke server. Periksa koneksi internet atau konfigurasi Supabase.');
-        btnLogin.disabled = false;
-        btnLogin.innerHTML = '<span>Masuk ke Dashboard</span>';
+        };
+        addBatch(nCabe, 'Caberawit');
+        addBatch(nPra, 'Praremaja');
+        addBatch(nRem, 'Remaja');
+        addBatch(nNik, 'Pranikah');
+      });
+
+      return list;
+    }
+
+    function makeGenerusRecord(id, desa, kelompok, nama, jenjang, kelas, jk, rand) {
+      const syl = SEED.syllabus[kelas] || SEED.syllabus['SD 1'];
+      const pick = arr => (arr && arr.length ? arr[Math.floor(rand() * arr.length)] : 'Sesuai jadwal kelompok');
+      const attPctDec = Math.round(70 + rand() * 28); // 70..98
+      const attPctNov = Math.round(68 + rand() * 29);
+      const m1Target = jenjang === 'Caberawit' ? 16 : 10;
+      const m1ADec = Math.min(m1Target, Math.max(4, Math.round(m1Target * (0.55 + rand() * 0.42))));
+      const m1BDec = Math.max(0, m1Target - m1ADec);
+      const m1ANov = Math.min(m1Target, Math.max(4, Math.round(m1Target * (0.50 + rand() * 0.44))));
+      const m1BNov = Math.max(0, m1Target - m1ANov);
+      const m2Total = 4;
+      const m2DoneDec = Math.min(m2Total, Math.max(1, Math.round(2 + rand() * 2)));
+      const m2DoneNov = Math.min(m2Total, Math.max(1, Math.round(2 + rand() * 2)));
+
+      return {
+        id: 'G' + String(id).padStart(4, '0'),
+        desa, kelompok, nama, jenjang, kelas, jk,
+        // Current session state (editable in Guru dashboard)
+        todayAtt: rand() > 0.12 ? 'H' : (rand() > 0.5 ? 'I' : (rand() > 0.5 ? 'S' : 'A')),
+        m1MateriCat: 'BTA',
+        m1MateriText: pick(syl.bta),
+        m1Grade: rand() > 0.28 ? 'A' : 'B',
+        m1Note: '',
+        m2Checked: rand() > 0.18,
+        // Monthly rollups
+        history: {
+          '2026-12': { attH: Math.round((jenjang === 'Caberawit' ? 18 : 10) * attPctDec / 100), attTotal: jenjang === 'Caberawit' ? 18 : 10, m1A: m1ADec, m1B: m1BDec, m2Done: m2DoneDec, m2Total },
+          '2026-11': { attH: Math.round((jenjang === 'Caberawit' ? 22 : 12) * attPctNov / 100), attTotal: jenjang === 'Caberawit' ? 22 : 12, m1A: m1ANov, m1B: m1BNov, m2Done: m2DoneNov, m2Total }
+        }
+      };
+    }
+
+    const INITIAL_NOTES = [
+      { id: 'N1', date: '2026-12-17', desa: 'JATIPURWO', kelompok: 'GAYAM', tujuan: 'PPG & Desa', pengirim: 'Guru Kel. Gayam', isi: 'Pengajian gabungan Materi 2 (Praktik Ibadah wudhu & sholat) berjalan lancar, 2 generus remaja izin kegiatan sekolah.', status: 'Baru' },
+      { id: 'N2', date: '2026-12-16', desa: 'JATIPURNO (BARAT)', kelompok: "BAIRUHA'", tujuan: 'PPG & Desa', pengirim: "Guru Kel. Bairuha'", isi: 'Mohon tambahan modul Tilawati Jilid 3 untuk 4 santri baru jenjang Caberawit.', status: 'Baru' },
+      { id: 'N3', date: '2026-12-15', desa: 'BALEPANJANG TIMUR', kelompok: 'GEMPOL', tujuan: 'Desa', pengirim: 'Guru Kel. Gempol', isi: 'Jadwal pengajian Praremaja hari Rabu digeser ke ba’da Isya selama musim panen.', status: 'Dibaca' },
+      { id: 'N4', date: '2026-12-14', desa: 'JATIPURNO TIMUR', kelompok: 'TAWANG', tujuan: 'PPG & Desa', pengirim: 'Guru Kel. Tawang', isi: 'Capaian hafalan Juz 30 kelas 4 dan 5 sudah mencapai 82%, siap evaluasi akhir semester.', status: 'Dibaca' }
+    ];
+
+    // =========================================================================
+    // APP STATE (with safe localStorage persistence for notes & lock toggle)
+    // =========================================================================
+    const state = {
+      user: null,
+      activeNav: 'dashboard',
+      period: '2026-12',
+      searchQuery: '',
+      desaFilter: 'ALL',
+      jenjangFilter: 'ALL',
+      dashSort: 'rekap',
+      guruTab: 'presensi',
+      sessionDate: '2026-12-18',
+      m2BulkCat: 'Praktik Ibadah',
+      m2BulkTopic: 'Praktik wudhu, tayammum & sholat wajib',
+      locks: { '2026-11': true, '2026-12': false },
+      guruNames: {
+        'JATIPURWO|GAYAM|Caberawit': 'Ust. Ridwan',
+        'JATIPURWO|GAYAM|Praremaja': 'Ust. Hidayat',
+        'JATIPURWO|GAYAM|Remaja': 'Ust. Fajar',
+        'JATIPURWO|GAYAM|Pranikah': 'Ust. Sutrisno'
+      },
+      generus: generateSampleGenerus(),
+      notes: INITIAL_NOTES.slice(),
+      sidebarCollapsed: false
+    };
+
+    try {
+      const savedLocks = localStorage.getItem('pg_locks');
+      if (savedLocks) state.locks = JSON.parse(savedLocks);
+      const savedNotes = localStorage.getItem('pg_notes');
+      if (savedNotes) state.notes = JSON.parse(savedNotes);
+      const savedGurus = localStorage.getItem('pg_gurus');
+      if (savedGurus) state.guruNames = JSON.parse(savedGurus);
+    } catch (e) {}
+
+    function persistMeta() {
+      try {
+        localStorage.setItem('pg_locks', JSON.stringify(state.locks));
+        localStorage.setItem('pg_notes', JSON.stringify(state.notes));
+        localStorage.setItem('pg_gurus', JSON.stringify(state.guruNames));
+      } catch (e) {}
+    }
+
+    let charts = {};
+    function destroyCharts() {
+      Object.values(charts).forEach(c => { try { c.destroy(); } catch (e) {} });
+      charts = {};
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.className = 'fixed top-4 right-4 z-[100] max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-xl border flex items-center gap-2.5 ' +
+        (type === 'success' ? 'bg-teal-700 border-teal-500' : type === 'warn' ? 'bg-amber-700 border-amber-500' : 'bg-slatebrand-900 border-slatebrand-700');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================================
+    // AGGREGATION HELPERS
+    // =========================================================================
+    function getScopedGenerus() {
+      if (!state.user) return [];
+      let list = state.generus;
+      if (state.user.role === 'DESA') list = list.filter(g => g.desa === state.user.desa);
+      if (state.user.role === 'KELOMPOK') list = list.filter(g => g.kelompok === state.user.kelompok && g.desa === state.user.desa);
+      if (state.desaFilter !== 'ALL' && state.user.role === 'PPG') list = list.filter(g => g.desa === state.desaFilter);
+      if (state.jenjangFilter !== 'ALL') list = list.filter(g => g.jenjang === state.jenjangFilter);
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.trim().toLowerCase();
+        list = list.filter(g =>
+          g.nama.toLowerCase().includes(q) ||
+          g.kelompok.toLowerCase().includes(q) ||
+          g.desa.toLowerCase().includes(q) ||
+          g.kelas.toLowerCase().includes(q)
+        );
+      }
+      return list;
+    }
+
+    function getMetricsForList(list, period = state.period) {
+      let attH = 0, attTotal = 0, m1A = 0, m1B = 0, m2Done = 0, m2Total = 0;
+      list.forEach(g => {
+        if (period === '2026-12' || period === '2026-11') {
+          const h = g.history[period];
+          attH += h.attH; attTotal += h.attTotal;
+          m1A += h.m1A; m1B += h.m1B;
+          m2Done += h.m2Done; m2Total += h.m2Total;
+        } else {
+          // SEM2 / TAHUN rollup combines Nov + Dec weighted
+          const mult = period === 'TAHUN-2026' ? 6 : 3;
+          const h1 = g.history['2026-11'], h2 = g.history['2026-12'];
+          attH += (h1.attH + h2.attH) * mult;
+          attTotal += (h1.attTotal + h2.attTotal) * mult;
+          m1A += (h1.m1A + h2.m1A) * mult;
+          m1B += (h1.m1B + h2.m1B) * mult;
+          m2Done += (h1.m2Done + h2.m2Done) * mult;
+          m2Total += (h1.m2Total + h2.m2Total) * mult;
+        }
+      });
+      const pct = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
+      const attPct = pct(attH, attTotal);
+      const m1PctA = pct(m1A, m1A + m1B);
+      const m2Pct = pct(m2Done, m2Total);
+      const rekapTotalPct = list.length ? Math.round(((m1PctA + m2Pct) / 2) * 10) / 10 : 0;
+      return {
+        count: list.length,
+        attH, attTotal, attPct,
+        m1A, m1B, m1Total: m1A + m1B, m1PctA,
+        m2Done, m2Total, m2Pct,
+        rekapTotalPct
+      };
+    }
+
+    function isPeriodLocked() {
+      if (state.period === '2026-11') return !!state.locks['2026-11'];
+      if (state.period === '2026-12') return !!state.locks['2026-12'];
+      return true;
+    }
+
+    function getGuruName(desa, kelompok, jenjang) {
+      return state.guruNames[`${desa}|${kelompok}|${jenjang}`] || '';
+    }
+
+    function openRaporModal(gid) {
+      const g = state.generus.find(x => x.id === gid);
+      if (!g) return;
+      const gm = getMetricsForList([g]);
+      const guru = getGuruName(g.desa, g.kelompok, g.jenjang) || 'Guru Kel. ' + g.kelompok;
+      const periodLabel = document.getElementById('period-select').selectedOptions[0].text.replace(' (Berjalan)', '').replace(' (Terkunci)', '');
+      const statusTxt = gm.rekapTotalPct >= 85 ? 'Sangat Baik' : gm.rekapTotalPct >= 75 ? 'Baik' : 'Perlu Bimbingan';
+      const statusCls = gm.rekapTotalPct >= 85 ? 'bg-emerald-100 text-emerald-800' : gm.rekapTotalPct >= 75 ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800';
+
+      document.getElementById('rapor-print-card').innerHTML = `
+        <div class="bg-slatebrand-900 text-white px-5 py-4 text-center">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-teal-200">PORTAL GENERUS · PPG Wonogiri Timur 1</div>
+          <div class="text-sm font-extrabold mt-1">LAPORAN BELAJAR BULANAN</div>
+          <div class="text-[11px] text-slatebrand-100/80 mt-0.5">${escapeHtml(periodLabel)}</div>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="text-center border-b border-slate-100 pb-3">
+            <div class="text-base font-extrabold text-slatebrand-900 leading-tight">${escapeHtml(g.nama)}</div>
+            <div class="text-[11px] font-semibold text-slatebrand-600 mt-1">${g.jenjang} · ${g.kelas} &nbsp;|&nbsp; Kel. ${escapeHtml(g.kelompok)}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Desa ${escapeHtml(g.desa)}</div>
+          </div>
+
+          <div class="rounded-2xl bg-slatebrand-50 border border-slatebrand-100 p-3.5 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slatebrand-600">Gabungan Materi 1 & 2</div>
+            <div class="text-3xl font-extrabold text-slatebrand-900 mt-0.5">${gm.rekapTotalPct}%</div>
+            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusCls}">${statusTxt}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5">
+              <div class="text-[10px] font-semibold text-slate-500">Kehadiran</div>
+              <div class="text-base font-extrabold text-emerald-700 mt-0.5">${gm.attPct}%</div>
+              <div class="text-[9px] text-slate-400">${gm.attH}/${gm.attTotal} hadir</div>
+            </div>
+            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5">
+              <div class="text-[10px] font-semibold text-slate-500">Mat. 1 (A)</div>
+              <div class="text-base font-extrabold text-teal-700 mt-0.5">${gm.m1PctA}%</div>
+              <div class="text-[9px] text-slate-400">A:${gm.m1A} · B:${gm.m1B}</div>
+            </div>
+            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5">
+              <div class="text-[10px] font-semibold text-slate-500">Mat. 2</div>
+              <div class="text-base font-extrabold text-blue-700 mt-0.5">${gm.m2Pct}%</div>
+              <div class="text-[9px] text-slate-400">${gm.m2Done}/${gm.m2Total} sesi</div>
+            </div>
+          </div>
+
+          <div class="text-[11px] space-y-1.5 pt-1">
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-500">Kehadiran</span><span class="font-bold text-emerald-700">${gm.attPct}%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${gm.attPct}%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-500">Materi 1 (A · Naik)</span><span class="font-bold text-teal-700">${gm.m1PctA}%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-teal-600 rounded-full" style="width:${gm.m1PctA}%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-500">Materi 2 (Ceklis)</span><span class="font-bold text-blue-700">${gm.m2Pct}%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${gm.m2Pct}%"></div></div>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100 pt-3 flex items-center justify-between text-[11px]">
+            <div>
+              <div class="text-[9px] uppercase font-bold text-slate-400">Guru Pengampu</div>
+              <div class="font-bold text-slatebrand-900">${escapeHtml(guru)}</div>
+            </div>
+            <div class="text-right text-[9px] text-slate-400 leading-tight">
+              Laporan Orang Tua / Wali<br/>portalgenerus.com
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('rapor-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    document.getElementById('rapor-close-btn').addEventListener('click', () => {
+      document.getElementById('rapor-modal').classList.add('hidden');
+    });
+    document.getElementById('rapor-modal').addEventListener('click', e => {
+      if (e.target.id === 'rapor-modal') document.getElementById('rapor-modal').classList.add('hidden');
+    });
+    document.getElementById('rapor-print-btn').addEventListener('click', () => window.print());
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    // =========================================================================
+    // LOGIN HANDLERS
+    // =========================================================================
+    function renderPinDirectory() {
+      const dir = document.getElementById('pin-directory');
+      dir.innerHTML = ALL_ACCOUNTS.map(a => `
+        <button type="button" data-quick-pin="${a.pin}" class="w-full flex items-center justify-between px-2 py-1 rounded-lg hover:bg-teal-50 text-left">
+          <span class="truncate font-medium text-slatebrand-900">${escapeHtml(a.label)} <span class="text-slate-400">(${a.role})</span></span>
+          <span class="font-mono font-bold text-teal-700 ml-2">${a.pin}</span>
+        </button>
+      `).join('');
+      dir.querySelectorAll('[data-quick-pin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('pin-input').value = btn.dataset.quickPin;
+          attemptLogin(btn.dataset.quickPin);
+        });
+      });
+    }
+
+    function attemptLogin(pin) {
+      const clean = String(pin || '').trim();
+      const err = document.getElementById('login-error');
+      const acc = ALL_ACCOUNTS.find(a => a.pin === clean);
+      if (!acc) {
+        err.textContent = 'PIN 6 angka tidak dikenali. Silakan periksa kembali atau klik Daftar PIN Uji Coba.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.user = acc;
+      state.desaFilter = 'ALL';
+      state.jenjangFilter = 'ALL';
+      state.searchQuery = '';
+      document.getElementById('sidebar-search').value = '';
+      state.activeNav = acc.role === 'KELOMPOK' ? 'input' : 'dashboard';
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      updateChrome();
+      renderView();
+      showToast(`Selamat datang, ${acc.label}!`, 'success');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      attemptLogin(document.getElementById('pin-input').value);
+    });
+    document.querySelectorAll('[data-quick-pin]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('pin-input').value = btn.dataset.quickPin;
+        attemptLogin(btn.dataset.quickPin);
+      });
+    });
+    document.getElementById('toggle-pin-list').addEventListener('click', () => {
+      const dir = document.getElementById('pin-directory');
+      if (dir.classList.contains('hidden')) {
+        renderPinDirectory();
+        dir.classList.remove('hidden');
+      } else {
+        dir.classList.add('hidden');
       }
     });
+
+    // =========================================================================
+    // CHROME & NAVIGATION
+    // =========================================================================
+    function updateChrome() {
+      const u = state.user;
+      if (!u) return;
+      document.getElementById('role-badge').textContent = u.role === 'PPG' ? 'Bid. Kurikulum PPG' : u.role === 'DESA' ? 'Desa' : 'Guru Kelompok';
+      document.getElementById('user-title').textContent = u.role === 'PPG' ? 'Bid. Kurikulum' : u.role === 'DESA' ? u.desa : u.kelompok;
+      document.getElementById('user-subtitle').textContent = u.role === 'PPG' ? 'PPG Wonogiri Timur 1' : u.role === 'DESA' ? 'Tingkat Desa' : 'Desa ' + u.desa;
+      document.getElementById('user-avatar').textContent = u.role === 'PPG' ? 'PP' : u.role === 'DESA' ? 'DS' : u.kelompok.slice(0, 2).toUpperCase();
+
+      const locked = isPeriodLocked();
+      const lBadge = document.getElementById('lock-status-badge');
+      if (locked) {
+        lBadge.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1';
+        lBadge.innerHTML = '<i data-lucide="lock" class="h-3.5 w-3.5"></i> Terkunci';
+      } else {
+        lBadge.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1';
+        lBadge.innerHTML = '<i data-lucide="unlock" class="h-3.5 w-3.5"></i> Aktif';
+      }
+
+      const navItems = u.role === 'KELOMPOK'
+        ? [
+            { id: 'input', icon: 'check-square', label: 'Presensi & Nilai' },
+            { id: 'dashboard', icon: 'layout-dashboard', label: 'Ringkasan Kelompok' },
+            { id: 'rekap', icon: 'table', label: 'Rekap Generus' },
+            { id: 'catatan', icon: 'message-square-text', label: 'Catatan ke PPG/Desa' }
+          ]
+        : [
+            { id: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard Utama' },
+            { id: 'rekap', icon: 'building-2', label: u.role === 'PPG' ? 'Rekap 5 Desa & 41 Kel.' : 'Rekap Kelompok Desa' },
+            { id: 'jenjang', icon: 'layers', label: 'Capaian per Jenjang' },
+            { id: 'catatan', icon: 'inbox', label: 'Kotak Catatan Guru' }
+          ];
+
+      const navEl = document.getElementById('main-nav');
+      navEl.innerHTML = navItems.map(n => `
+        <button data-nav="${n.id}" class="nav-item ${state.activeNav === n.id ? 'active' : ''}">
+          <i data-lucide="${n.icon}" class="h-4 w-4 shrink-0"></i>
+          <span class="nav-label truncate">${n.label}</span>
+        </button>
+      `).join('');
+
+      navEl.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeNav = btn.dataset.nav;
+          closeMobileSidebar();
+          updateChrome();
+          renderView();
+        });
+      });
+
+      document.querySelectorAll('[data-util-nav]').forEach(btn => {
+        btn.classList.toggle('active', state.activeNav === btn.dataset.utilNav);
+      });
+
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('[data-util-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeNav = btn.dataset.utilNav;
+        closeMobileSidebar();
+        updateChrome();
+        renderView();
+      });
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      state.user = null;
+      destroyCharts();
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('pin-input').value = '';
+    });
+
+    document.getElementById('period-select').addEventListener('change', e => {
+      state.period = e.target.value;
+      updateChrome();
+      renderView();
+    });
+
+    document.getElementById('sidebar-search').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderView();
+    });
+
+    document.getElementById('collapse-sidebar-btn').addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      if (state.sidebarCollapsed) {
+        sb.classList.remove('w-64');
+        sb.classList.add('w-20', 'sidebar-collapsed');
+      } else {
+        sb.classList.remove('w-20', 'sidebar-collapsed');
+        sb.classList.add('w-64');
+      }
+    });
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('mobile-backdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobile-backdrop').classList.add('hidden');
+    }
+    document.getElementById('open-mobile-btn').addEventListener('click', openMobileSidebar);
+    document.getElementById('close-mobile-btn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('mobile-backdrop').addEventListener('click', closeMobileSidebar);
+    document.getElementById('search-icon-btn').addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      state.sidebarCollapsed = false;
+      sb.classList.remove('w-20', 'sidebar-collapsed');
+      sb.classList.add('w-64');
+      setTimeout(() => document.getElementById('sidebar-search').focus(), 200);
+    });
+
+    // =========================================================================
+    // MAIN VIEW ROUTER
+    // =========================================================================
+    function renderView() {
+      destroyCharts();
+      const main = document.getElementById('main-content');
+      const v = state.activeNav;
+      if (v === 'dashboard') renderDashboard(main);
+      else if (v === 'input') renderGuruInput(main);
+      else if (v === 'rekap') renderRekap(main);
+      else if (v === 'jenjang') renderJenjang(main);
+      else if (v === 'catatan') renderCatatan(main);
+      else if (v === 'kurikulum') renderKurikulum(main);
+      else if (v === 'pengaturan') renderPengaturan(main);
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: DASHBOARD (PPG, DESA, KELOMPOK)
+    // -------------------------------------------------------------------------
+    function renderDashboard(main) {
+      const scoped = getScopedGenerus();
+      const m = getMetricsForList(scoped);
+      const u = state.user;
+      const scopeLabel = u.role === 'PPG'
+        ? (state.desaFilter === 'ALL' ? 'Seluruh Daerah (5 Desa · 41 Kelompok)' : `Desa ${state.desaFilter}`)
+        : u.role === 'DESA' ? `Desa ${u.desa}` : `Kelompok ${u.kelompok} (${u.desa})`;
+
+      const unreadNotes = state.notes.filter(n =>
+        n.status === 'Baru' && (u.role === 'PPG' || n.desa === u.desa)
+      ).length;
+
+      main.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slatebrand-900">Ringkasan Evaluasi — ${escapeHtml(scopeLabel)}</h2>
+            <p class="text-xs text-slatebrand-600 mt-0.5">Menampilkan persentase kehadiran, capaian Materi 1 (Nilai A = Naik/Lanjut), dan keterlaksanaan Materi 2.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            ${u.role === 'PPG' ? `
+              <select id="dash-desa-filter" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-1.5 text-xs font-semibold text-slatebrand-900 shadow-sm outline-none">
+                <option value="ALL">Semua Desa (5)</option>
+                ${SEED.desa.map(d => `<option value="${escapeHtml(d.nama)}" ${state.desaFilter === d.nama ? 'selected' : ''}>${escapeHtml(d.nama)}</option>`).join('')}
+              </select>
+            ` : ''}
+            <select id="dash-jenjang-filter" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-1.5 text-xs font-semibold text-slatebrand-900 shadow-sm outline-none">
+              <option value="ALL">Semua Jenjang</option>
+              ${JENJANG_LIST.map(j => `<option value="${j}" ${state.jenjangFilter === j ? 'selected' : ''}>${j}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="card p-4 flex items-center gap-3.5">
+            <div class="h-12 w-12 rounded-2xl bg-slatebrand-900 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="h-6 w-6"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slatebrand-600 uppercase tracking-wide">Total Generus</div>
+              <div class="text-2xl font-extrabold text-slatebrand-900">${m.count.toLocaleString('id-ID')}</div>
+              <div class="text-[11px] text-slate-500">Caberawit: ${scoped.filter(g => g.jenjang === 'Caberawit').length} · Lainnya: ${scoped.filter(g => g.jenjang !== 'Caberawit').length}</div>
+            </div>
+          </div>
+
+          <div class="card p-4 flex items-center gap-3.5">
+            <div class="h-12 w-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="user-check" class="h-6 w-6"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slatebrand-600 uppercase tracking-wide">% Kehadiran</div>
+              <div class="text-2xl font-extrabold text-emerald-700">${m.attPct}%</div>
+              <div class="text-[11px] text-slate-500">${m.attH.toLocaleString('id-ID')} / ${m.attTotal.toLocaleString('id-ID')} hadir</div>
+            </div>
+          </div>
+
+          <div class="card p-4 flex items-center gap-3.5">
+            <div class="h-12 w-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="h-6 w-6"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slatebrand-600 uppercase tracking-wide">Materi 1 (Nilai A)</div>
+              <div class="text-2xl font-extrabold text-teal-700">${m.m1PctA}%</div>
+              <div class="text-[11px] text-slate-500">A: ${m.m1A.toLocaleString('id-ID')} · B: ${m.m1B.toLocaleString('id-ID')}</div>
+            </div>
+          </div>
+
+          <div class="card p-4 flex items-center gap-3.5">
+            <div class="h-12 w-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+              <i data-lucide="check-circle-2" class="h-6 w-6"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slatebrand-600 uppercase tracking-wide">Materi 2 (Ceklis)</div>
+              <div class="text-2xl font-extrabold text-blue-700">${m.m2Pct}%</div>
+              <div class="text-[11px] text-slate-500">${unreadNotes > 0 ? `${unreadNotes} catatan baru` : 'Keterlaksanaan rombel'}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMBINED REKAP BANNER -->
+        <div class="card p-4 bg-gradient-to-r from-slatebrand-900 to-slatebrand-800 text-white flex flex-wrap items-center justify-between gap-3 border-none">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="h-11 w-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+              <i data-lucide="bar-chart-3" class="h-5 w-5 text-teal-200"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-teal-200">Rekap Gabungan Materi (1 & 2)</div>
+              <div class="text-xs text-slatebrand-100/80">Rata-rata Kelompok Materi 1 - A (${m.m1PctA}%) & Kelompok Materi 2 (${m.m2Pct}%).</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-3xl font-extrabold tracking-tight text-white leading-none">${m.rekapTotalPct}%</div>
+            <div class="text-[10px] font-semibold text-teal-200 mt-1">${m.rekapTotalPct >= 85 ? 'Sangat Baik' : m.rekapTotalPct >= 75 ? 'Baik' : 'Perlu Pembinaan'}</div>
+          </div>
+        </div>
+
+        <!-- COMPARISON LIST + DOUGHNUT ROW (Mobile-friendly; hidden duplicate card for KELOMPOK) -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          ${u.role !== 'KELOMPOK' ? `
+          <div class="card p-4 sm:p-5 lg:col-span-3 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slatebrand-900">${u.role === 'PPG' ? (state.desaFilter === 'ALL' ? 'Rekap & Perbandingan per Desa' : 'Rekap & Perbandingan per Kelompok') : 'Rekap & Perbandingan per Kelompok'}</h3>
+                <p class="text-[11px] text-slate-500">Tampilan responsif (rapi di HP & desktop) · Periode ${state.period}</p>
+              </div>
+              <select id="dash-sort-select" class="rounded-xl bg-slatebrand-50 border border-slatebrand-100 px-2.5 py-1.5 text-[11px] font-bold text-slatebrand-900 outline-none">
+                <option value="rekap" ${state.dashSort === 'rekap' ? 'selected' : ''}>Urut: Rekap Materi 1&2</option>
+                <option value="att" ${state.dashSort === 'att' ? 'selected' : ''}>Urut: Kehadiran</option>
+                <option value="m1" ${state.dashSort === 'm1' ? 'selected' : ''}>Urut: Materi 1 (A)</option>
+                <option value="m2" ${state.dashSort === 'm2' ? 'selected' : ''}>Urut: Materi 2</option>
+                <option value="nama" ${state.dashSort === 'nama' ? 'selected' : ''}>Urut: Nama A–Z</option>
+              </select>
+            </div>
+            <div id="comparison-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+          ` : ''}
+
+          <div class="card p-5 ${u.role === 'KELOMPOK' ? 'lg:col-span-5' : 'lg:col-span-2'}">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slatebrand-900">Sebaran & Kehadiran per Jenjang</h3>
+              <span class="text-[11px] font-medium text-slate-500">4 Jenjang</span>
+            </div>
+            <div class="relative h-72">
+              <canvas id="chart-jenjang"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- JENJANG MINI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${JENJANG_LIST.map(j => {
+            const jl = scoped.filter(g => g.jenjang === j);
+            const jm = getMetricsForList(jl);
+            const gName = u.role === 'KELOMPOK' ? getGuruName(u.desa, u.kelompok, j) : '';
+            return `
+              <div class="card p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slatebrand-900">${j}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slatebrand-50 text-slatebrand-800">${jm.count} gen.</span>
+                </div>
+                <div class="space-y-1.5 text-[11px]">
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Kehadiran</span><span class="font-bold text-emerald-700">${jm.attPct}%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${jm.attPct}%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi 1 (A)</span><span class="font-bold text-teal-700">${jm.m1PctA}%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-teal-600 rounded-full" style="width:${jm.m1PctA}%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi 2 (Ceklis)</span><span class="font-bold text-blue-700">${jm.m2Pct}%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${jm.m2Pct}%"></div></div>
+                  </div>
+                  <div class="pt-1 border-t border-slate-100">
+                    <div class="flex justify-between mb-0.5"><span class="font-bold text-slatebrand-900">Gabungan Mat. 1&2</span><span class="font-extrabold text-slatebrand-900">${jm.rekapTotalPct}%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-slatebrand-900 rounded-full" style="width:${jm.rekapTotalPct}%"></div></div>
+                  </div>
+                </div>
+                ${u.role === 'KELOMPOK' ? `
+                  <div class="pt-1.5 border-t border-slate-100">
+                    <label class="block text-[9px] font-bold uppercase tracking-wide text-slate-400 mb-1">Guru ${j}</label>
+                    <input type="text" data-guru-jenjang="${j}" value="${escapeHtml(gName)}" placeholder="Isi nama guru..." class="w-full rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slatebrand-900 outline-none focus:bg-white focus:ring-2 focus:ring-teal-400" />
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const df = document.getElementById('dash-desa-filter');
+      if (df) df.addEventListener('change', e => { state.desaFilter = e.target.value; renderView(); });
+      document.getElementById('dash-jenjang-filter').addEventListener('change', e => { state.jenjangFilter = e.target.value; renderView(); });
+      document.querySelectorAll('[data-guru-jenjang]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const key = `${u.desa}|${u.kelompok}|${inp.dataset.guruJenjang}`;
+          state.guruNames[key] = inp.value.trim();
+          persistMeta();
+          showToast(`Nama guru ${inp.dataset.guruJenjang} disimpan.`, 'success');
+        });
+      });
+
+      // Build mobile-friendly Comparison List (replaces crowded vertical bar chart)
+      const sortSel = document.getElementById('dash-sort-select');
+      if (sortSel) sortSel.addEventListener('change', e => { state.dashSort = e.target.value; renderView(); });
+
+      let compItems = [];
+      if (u.role === 'PPG' && state.desaFilter === 'ALL') {
+        compItems = SEED.desa.map(d => {
+          const mm = getMetricsForList(scoped.filter(g => g.desa === d.nama));
+          return { nama: d.nama, sub: `${SEED.kelompok.filter(k => k.desa === d.nama).length} kelompok · ${mm.count} generus`, ...mm };
+        });
+      } else if (u.role === 'PPG' || u.role === 'DESA') {
+        const targetDesa = u.role === 'DESA' ? u.desa : state.desaFilter;
+        compItems = SEED.kelompok.filter(k => k.desa === targetDesa).map(k => {
+          const mm = getMetricsForList(scoped.filter(g => g.kelompok === k.nama));
+          return { nama: k.nama, sub: `${mm.count} generus`, ...mm };
+        });
+      } else {
+        compItems = [
+          { nama: 'Kehadiran', sub: `${m.attH}/${m.attTotal} sesi hadir`, attPct: m.attPct, m1PctA: null, m2Pct: null, rekapTotalPct: m.attPct, singleColor: 'bg-slatebrand-900' },
+          { nama: 'Kelompok Materi 1 (Nilai A)', sub: `A: ${m.m1A} · B: ${m.m1B}`, attPct: null, m1PctA: m.m1PctA, m2Pct: null, rekapTotalPct: m.m1PctA, singleColor: 'bg-teal-600' },
+          { nama: 'Kelompok Materi 2 (Ceklis)', sub: `${m.m2Done}/${m.m2Total} terlaksana`, attPct: null, m1PctA: null, m2Pct: m.m2Pct, rekapTotalPct: m.m2Pct, singleColor: 'bg-blue-600' }
+        ];
+      }
+
+      if (u.role !== 'KELOMPOK') {
+        compItems.sort((a, b) => {
+          if (state.dashSort === 'att') return b.attPct - a.attPct;
+          if (state.dashSort === 'm1') return b.m1PctA - a.m1PctA;
+          if (state.dashSort === 'm2') return b.m2Pct - a.m2Pct;
+          if (state.dashSort === 'nama') return a.nama.localeCompare(b.nama);
+          return b.rekapTotalPct - a.rekapTotalPct;
+        });
+      }
+
+      const compEl = document.getElementById('comparison-list');
+      if (!compEl) {
+        // Hidden duplicate card for KELOMPOK role
+      } else if (u.role === 'KELOMPOK') {
+        compEl.innerHTML = compItems.map(it => `
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div>
+                <div class="text-xs font-bold text-slatebrand-900">${escapeHtml(it.nama)}</div>
+                <div class="text-[10px] text-slate-500">${escapeHtml(it.sub)}</div>
+              </div>
+              <span class="text-sm font-extrabold text-slatebrand-900">${it.rekapTotalPct}%</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-200/80 overflow-hidden">
+              <div class="h-full ${it.singleColor} rounded-full transition-all" style="width:${it.rekapTotalPct}%"></div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        compEl.innerHTML = compItems.map((it, idx) => `
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-slate-50 p-3 transition">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-[10px] font-extrabold text-slatebrand-700">${idx + 1}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-slatebrand-900 truncate">${escapeHtml(it.nama)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(it.sub)}</div>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${it.rekapTotalPct >= 82 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">
+                Materi ${it.rekapTotalPct}%
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px]">
+              <div>
+                <div class="flex justify-between mb-0.5"><span class="font-semibold text-slate-600">Kehadiran</span><span class="font-bold text-slatebrand-900">${it.attPct}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-slatebrand-900 rounded-full" style="width:${it.attPct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><span class="font-semibold text-slate-600">Materi 1 (A)</span><span class="font-bold text-teal-700">${it.m1PctA}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-teal-600 rounded-full" style="width:${it.m1PctA}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><span class="font-semibold text-slate-600">Materi 2</span><span class="font-bold text-blue-700">${it.m2Pct}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${it.m2Pct}%"></div></div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const ctx2 = document.getElementById('chart-jenjang').getContext('2d');
+      charts.jenjang = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: JENJANG_LIST,
+          datasets: [{
+            data: JENJANG_LIST.map(j => scoped.filter(g => g.jenjang === j).length),
+            backgroundColor: ['#223845', '#0D9488', '#3B82F6', '#D97706'],
+            borderWidth: 2, borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: GURU PRESENSI & PENILAIAN (A/B + MODE ROMBEL MATERI 2)
+    // -------------------------------------------------------------------------
+    function renderGuruInput(main) {
+      const u = state.user;
+      const locked = isPeriodLocked();
+      const myList = state.generus.filter(g => g.desa === u.desa && g.kelompok === u.kelompok);
+      const filtered = state.jenjangFilter === 'ALL' ? myList : myList.filter(g => g.jenjang === state.jenjangFilter);
+      const hadirCount = myList.filter(g => g.todayAtt === 'H').length;
+      const aCount = myList.filter(g => g.m1Grade === 'A').length;
+      const m2Count = myList.filter(g => g.m2Checked).length;
+
+      main.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slatebrand-900">Presensi & Penilaian — Kel. ${escapeHtml(u.kelompok)}</h2>
+            <p class="text-xs text-slatebrand-600 mt-0.5">Materi 1 memakai 2 opsi: <b>A (Naik/Lanjut)</b> & <b>B (Belum Naik/Ulang)</b>. Materi 2 menggunakan ceklis rombel massal.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="date" id="session-date" value="${state.sessionDate}" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-1.5 text-xs font-semibold text-slatebrand-900 shadow-sm" />
+            <button id="save-session-btn" ${locked ? 'disabled' : ''} class="rounded-xl bg-slatebrand-900 hover:bg-slatebrand-800 disabled:opacity-50 text-white px-4 py-2 text-xs font-bold shadow flex items-center gap-1.5 transition">
+              <i data-lucide="save" class="h-3.5 w-3.5"></i> Simpan Sesi Harian
+            </button>
+          </div>
+        </div>
+
+        ${locked ? `<div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-semibold text-amber-800 flex items-center gap-2">
+          <i data-lucide="lock" class="h-4 w-4"></i> Periode ${state.period} sudah ditutup buku (terkunci). Ubah periode ke Desember 2026 untuk menginput sesi baru.
+        </div>` : ''}
+
+        <!-- Quick KPI Bar -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="card p-3 text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Hadir Hari Ini</div>
+            <div class="text-xl font-extrabold text-emerald-700">${hadirCount} / ${myList.length}</div>
+          </div>
+          <div class="card p-3 text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Materi 1 Nilai A</div>
+            <div class="text-xl font-extrabold text-teal-700">${aCount} / ${myList.length}</div>
+          </div>
+          <div class="card p-3 text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Ceklis Materi 2</div>
+            <div class="text-xl font-extrabold text-blue-700">${m2Count} / ${myList.length}</div>
+          </div>
+        </div>
+
+        <!-- Tabs + Jenjang Filter -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex bg-white p-1 rounded-2xl border border-slatebrand-100 shadow-sm">
+            <button data-gtab="presensi" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${state.guruTab === 'presensi' ? 'bg-slatebrand-900 text-white' : 'text-slatebrand-700 hover:bg-slate-100'}">Presensi & Materi 1 (A/B)</button>
+            <button data-gtab="materi2" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${state.guruTab === 'materi2' ? 'bg-slatebrand-900 text-white' : 'text-slatebrand-700 hover:bg-slate-100'}">Materi 2 (Ceklis Rombel)</button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${['ALL', ...JENJANG_LIST].map(j => `
+              <button data-jbtn="${j}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${state.jenjangFilter === j ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slatebrand-700 border-slatebrand-100 hover:bg-slate-50'}">
+                ${j === 'ALL' ? 'Semua' : j}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${state.guruTab === 'presensi' ? renderGuruMateri1Cards(filtered, locked) : renderGuruMateri2Rombel(filtered, locked)}
+      `;
+
+      document.getElementById('session-date').addEventListener('change', e => state.sessionDate = e.target.value);
+      document.querySelectorAll('[data-gtab]').forEach(b => b.addEventListener('click', () => { state.guruTab = b.dataset.gtab; renderView(); }));
+      document.querySelectorAll('[data-jbtn]').forEach(b => b.addEventListener('click', () => { state.jenjangFilter = b.dataset.jbtn; renderView(); }));
+
+      document.getElementById('save-session-btn').addEventListener('click', () => {
+        // Update December rollup gently to show immediate feedback in dashboards
+        myList.forEach(g => {
+          const h = g.history['2026-12'];
+          h.attTotal += 1;
+          if (g.todayAtt === 'H') h.attH += 1;
+          if (g.m1Grade === 'A') h.m1A += 1; else h.m1B += 1;
+          if (g.m2Checked) { h.m2Total += 1; h.m2Done += 1; }
+        });
+        showToast(`Sesi tanggal ${state.sessionDate} tersimpan! Rekap Kelompok, Desa & PPG otomatis diperbarui.`, 'success');
+        renderView();
+      });
+
+      // Attach listeners for Tab 1 or Tab 2
+      if (state.guruTab === 'presensi') {
+        document.querySelectorAll('[data-att-gid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (locked) return;
+            const g = state.generus.find(x => x.id === btn.dataset.attGid);
+            if (g) { g.todayAtt = btn.dataset.attVal; renderView(); }
+          });
+        });
+        document.querySelectorAll('[data-grade-gid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (locked) return;
+            const g = state.generus.find(x => x.id === btn.dataset.gradeGid);
+            if (g) { g.m1Grade = btn.dataset.gradeVal; renderView(); }
+          });
+        });
+        document.querySelectorAll('[data-m1cat-gid]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const g = state.generus.find(x => x.id === sel.dataset.m1catGid);
+            if (g) {
+              g.m1MateriCat = sel.value;
+              const syl = SEED.syllabus[g.kelas] || SEED.syllabus['SD 1'];
+              const key = sel.value === 'BTA' ? 'bta' : sel.value === "Hafalan Al-Qur'an" ? 'hafalan_quran' : 'hafalan_doa';
+              g.m1MateriText = (syl[key] && syl[key][0]) || 'Sesuai jadwal';
+              renderView();
+            }
+          });
+        });
+        document.querySelectorAll('[data-m1txt-gid]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const g = state.generus.find(x => x.id === sel.dataset.m1txtGid);
+            if (g) g.m1MateriText = sel.value;
+          });
+        });
+      } else {
+        document.getElementById('m2-bulk-cat').addEventListener('change', e => state.m2BulkCat = e.target.value);
+        document.getElementById('m2-bulk-topic').addEventListener('input', e => state.m2BulkTopic = e.target.value);
+        document.getElementById('m2-apply-all').addEventListener('click', () => {
+          if (locked) return;
+          filtered.forEach(g => { g.m2Checked = g.todayAtt === 'H'; });
+          showToast('Ceklis Materi 2 diterapkan otomatis ke semua generus yang Hadir!', 'success');
+          renderView();
+        });
+        document.getElementById('m2-clear-all').addEventListener('click', () => {
+          if (locked) return;
+          filtered.forEach(g => { g.m2Checked = false; });
+          renderView();
+        });
+        document.querySelectorAll('[data-m2chk-gid]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const g = state.generus.find(x => x.id === cb.dataset.m2chkGid);
+            if (g) g.m2Checked = cb.checked;
+          });
+        });
+      }
+    }
+
+    function renderGuruMateri1Cards(list, locked) {
+      if (!list.length) return `<div class="card p-8 text-center text-sm text-slate-500">Tidak ada generus pada filter jenjang ini.</div>`;
+      return `<div class="space-y-2.5">
+        ${list.map(g => {
+          const syl = SEED.syllabus[g.kelas] || SEED.syllabus['SD 1'];
+          const key = g.m1MateriCat === 'BTA' ? 'bta' : g.m1MateriCat === "Hafalan Al-Qur'an" ? 'hafalan_quran' : 'hafalan_doa';
+          const opts = (syl[key] && syl[key].length) ? syl[key] : ['Materi sesuai jadwal kelompok'];
+          return `
+            <div class="card p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+              <div class="min-w-0 lg:w-56">
+                <div class="font-bold text-sm text-slatebrand-900 truncate">${escapeHtml(g.nama)}</div>
+                <div class="text-[11px] font-medium text-slatebrand-600 mt-0.5 flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-slatebrand-50 text-slatebrand-800 font-semibold">${g.jenjang}</span>
+                  <span>${g.kelas}</span>
+                </div>
+              </div>
+
+              <!-- Presensi H / I / S / A -->
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-[10px] font-bold uppercase text-slate-400 mr-1">Absen:</span>
+                ${['H', 'I', 'S', 'A'].map(st => `
+                  <button type="button" ${locked ? 'disabled' : ''} data-att-gid="${g.id}" data-att-val="${st}"
+                    class="btn-att h-8 w-8 rounded-lg border border-slate-200 text-xs font-bold transition ${g.todayAtt === st ? 'selected-' + st : 'bg-white text-slate-600 hover:bg-slate-50'}">
+                    ${st}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Materi 1 Dropdown (from real Excel syllabus) -->
+              <div class="flex flex-col sm:flex-row gap-2 flex-1 min-w-0">
+                <select ${locked ? 'disabled' : ''} data-m1cat-gid="${g.id}" class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slatebrand-900 outline-none sm:w-40">
+                  <option value="BTA" ${g.m1MateriCat === 'BTA' ? 'selected' : ''}>BTA</option>
+                  <option value="Hafalan Al-Qur'an" ${g.m1MateriCat === "Hafalan Al-Qur'an" ? 'selected' : ''}>Hafalan Al-Qur'an</option>
+                  <option value="Hafalan Do'a & Dalil" ${g.m1MateriCat === "Hafalan Do'a & Dalil" ? 'selected' : ''}>Hafalan Do'a & Dalil</option>
+                </select>
+                <select ${locked ? 'disabled' : ''} data-m1txt-gid="${g.id}" class="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs text-slatebrand-900 outline-none flex-1 min-w-0">
+                  ${opts.map(o => `<option value="${escapeHtml(o)}" ${g.m1MateriText === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Penilaian 2 Opsi: A (Naik) / B (Belum Naik) -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val="A"
+                  class="btn-grade-a px-3 py-1.5 rounded-lg border border-teal-200 text-xs font-bold transition ${g.m1Grade === 'A' ? 'selected' : 'bg-teal-50 text-teal-800 hover:bg-teal-100'}">
+                  A · Naik
+                </button>
+                <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val="B"
+                  class="btn-grade-b px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-bold transition ${g.m1Grade === 'B' ? 'selected' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">
+                  B · Belum
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>`;
+    }
+
+    function renderGuruMateri2Rombel(list, locked) {
+      return `
+        <div class="card p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kelompok Materi 2</label>
+              <select id="m2-bulk-cat" ${locked ? 'disabled' : ''} class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900">
+                ${MATERI2_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${state.m2BulkCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Pokok Bahasan Gabungan (Bebas / Rombel)</label>
+              <input id="m2-bulk-topic" type="text" ${locked ? 'disabled' : ''} value="${escapeHtml(state.m2BulkTopic)}" placeholder="Misal: Praktik wudhu & sholat wajib / 29 Karakter Luhur" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs text-slatebrand-900 outline-none focus:ring-2 focus:ring-teal-400" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="m2-apply-all" ${locked ? 'disabled' : ''} class="rounded-xl bg-teal-700 hover:bg-teal-600 disabled:opacity-50 text-white px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="check-check" class="h-4 w-4"></i> Terapkan Ceklis ke Semua yg Hadir
+            </button>
+            <button type="button" id="m2-clear-all" ${locked ? 'disabled' : ''} class="rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 px-3.5 py-2 text-xs font-semibold">
+              Kosongkan Ceklis
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2">
+            ${list.map(g => `
+              <label class="flex items-center gap-3 rounded-xl border p-3 cursor-pointer transition ${g.m2Checked ? 'bg-blue-50/70 border-blue-200' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+                <input type="checkbox" ${locked ? 'disabled' : ''} data-m2chk-gid="${g.id}" ${g.m2Checked ? 'checked' : ''} class="h-4 w-4 rounded accent-blue-600" />
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-slatebrand-900 truncate">${escapeHtml(g.nama)}</div>
+                  <div class="text-[11px] text-slate-500">${g.jenjang} · ${g.kelas} · Absen: <b>${g.todayAtt}</b></div>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: REKAP (Desa/Kelompok table for PPG & Desa; Generus table for Guru)
+    // -------------------------------------------------------------------------
+    function renderRekap(main) {
+      const u = state.user;
+      if (u.role === 'KELOMPOK') {
+        const list = getScopedGenerus();
+        main.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold text-slatebrand-900">Rekap Generus — Kel. ${escapeHtml(u.kelompok)}</h2>
+            <button id="export-csv-btn" class="rounded-xl bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i> Ekspor CSV
+            </button>
+          </div>
+          <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slatebrand-50 text-slatebrand-700 font-bold uppercase text-[10px]">
+                  <tr>
+                    <th class="px-4 py-3">Nama Generus</th>
+                    <th class="px-3 py-3">Jenjang / Kelas</th>
+                    <th class="px-3 py-3 text-center">Kehadiran</th>
+                    <th class="px-3 py-3 text-center">Materi 1 (A / B)</th>
+                    <th class="px-3 py-3 text-center">Materi 2 (Ceklis)</th>
+                    <th class="px-3 py-3 text-center">Rekap Mat. 1&2</th>
+                    <th class="px-3 py-3 text-center">Laporan Wali</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${list.map(g => {
+                    const gm = getMetricsForList([g]);
+                    return `<tr class="hover:bg-slate-50">
+                      <td class="px-4 py-2.5 font-semibold text-slatebrand-900">${escapeHtml(g.nama)}</td>
+                      <td class="px-3 py-2.5 text-slate-600">${g.jenjang} · ${g.kelas}</td>
+                      <td class="px-3 py-2.5 text-center font-bold text-emerald-700">${gm.attPct}% <span class="font-normal text-slate-400">(${gm.attH}/${gm.attTotal})</span></td>
+                      <td class="px-3 py-2.5 text-center"><span class="pill-a px-2 py-0.5 rounded-full font-bold mr-1">A:${gm.m1A}</span><span class="pill-b px-2 py-0.5 rounded-full font-bold">B:${gm.m1B}</span></td>
+                      <td class="px-3 py-2.5 text-center font-bold text-blue-700">${gm.m2Pct}%</td>
+                      <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full font-extrabold ${gm.rekapTotalPct >= 82 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${gm.rekapTotalPct}%</span></td>
+                      <td class="px-3 py-2.5 text-center">
+                        <button type="button" data-open-rapor="${g.id}" class="inline-flex items-center gap-1 rounded-lg bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-2.5 py-1 text-[10px] font-bold transition">
+                          <i data-lucide="file-text" class="h-3 w-3"></i> Kartu
+                        </button>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
+        document.querySelectorAll('[data-open-rapor]').forEach(btn => {
+          btn.addEventListener('click', () => openRaporModal(btn.dataset.openRapor));
+        });
+        return;
+      }
+
+      const kelList = SEED.kelompok.filter(k =>
+        (u.role === 'DESA' ? k.desa === u.desa : (state.desaFilter === 'ALL' || k.desa === state.desaFilter)) &&
+        (!state.searchQuery.trim() || k.nama.toLowerCase().includes(state.searchQuery.toLowerCase()) || k.desa.toLowerCase().includes(state.searchQuery.toLowerCase()))
+      );
+
+      main.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slatebrand-900">${u.role === 'PPG' ? 'Rekap 5 Desa & 41 Kelompok' : 'Rekap Kelompok — Desa ' + escapeHtml(u.desa)}</h2>
+            <p class="text-xs text-slatebrand-600">Periode: <b>${state.period}</b> · Menampilkan ${kelList.length} kelompok</p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${u.role === 'PPG' ? `
+              <select id="rekap-desa-filter" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-1.5 text-xs font-semibold text-slatebrand-900">
+                <option value="ALL">Semua Desa (5)</option>
+                ${SEED.desa.map(d => `<option value="${escapeHtml(d.nama)}" ${state.desaFilter === d.nama ? 'selected' : ''}>${escapeHtml(d.nama)}</option>`).join('')}
+              </select>
+            ` : ''}
+            <button id="export-csv-btn" class="rounded-xl bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i> Ekspor CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slatebrand-50 text-slatebrand-700 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="px-4 py-3">Kelompok</th>
+                  <th class="px-3 py-3">Desa</th>
+                  <th class="px-3 py-3 text-center">Generus</th>
+                  <th class="px-3 py-3 text-center">Kehadiran</th>
+                  <th class="px-3 py-3 text-center">Materi 1 (A)</th>
+                  <th class="px-3 py-3 text-center">Materi 2</th>
+                  <th class="px-3 py-3 text-center">Rekap Mat. 1&2</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${kelList.map(k => {
+                  const gList = state.generus.filter(g => g.desa === k.desa && g.kelompok === k.nama);
+                  const km = getMetricsForList(gList);
+                  return `<tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 font-bold text-slatebrand-900">${escapeHtml(k.nama)}</td>
+                    <td class="px-3 py-2.5 text-slate-600">${escapeHtml(k.desa)}</td>
+                    <td class="px-3 py-2.5 text-center font-semibold">${km.count}</td>
+                    <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full font-bold ${km.attPct >= 85 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${km.attPct}%</span></td>
+                    <td class="px-3 py-2.5 text-center font-bold text-teal-700">${km.m1PctA}%</td>
+                    <td class="px-3 py-2.5 text-center font-bold text-blue-700">${km.m2Pct}%</td>
+                    <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full font-extrabold ${km.rekapTotalPct >= 82 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${km.rekapTotalPct}%</span></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      const rf = document.getElementById('rekap-desa-filter');
+      if (rf) rf.addEventListener('change', e => { state.desaFilter = e.target.value; renderView(); });
+      document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: CAPAIAN PER JENJANG
+    // -------------------------------------------------------------------------
+    function renderJenjang(main) {
+      const scoped = getScopedGenerus();
+      main.innerHTML = `
+        <div>
+          <h2 class="text-lg font-extrabold text-slatebrand-900">Capaian & Kehadiran per Jenjang</h2>
+          <p class="text-xs text-slatebrand-600">Rincian terpisah untuk Caberawit (PAUD–SD 6), Praremaja (SMP 7–9), Remaja (SMA/SMK), dan Pranikah.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${JENJANG_LIST.map(j => {
+            const jl = scoped.filter(g => g.jenjang === j);
+            const jm = getMetricsForList(jl);
+            const klsRows = KELAS_BY_JENJANG[j].map(kls => {
+              const kl = jl.filter(g => g.kelas === kls);
+              const km = getMetricsForList(kl);
+              return `<tr class="border-t border-slate-100">
+                <td class="py-1.5 font-semibold text-slatebrand-900">${kls}</td>
+                <td class="py-1.5 text-center">${km.count}</td>
+                <td class="py-1.5 text-center font-bold text-emerald-700">${km.attPct}%</td>
+                <td class="py-1.5 text-center font-bold text-teal-700">${km.m1PctA}%</td>
+                <td class="py-1.5 text-center font-bold text-blue-700">${km.m2Pct}%</td>
+                <td class="py-1.5 text-center font-extrabold text-slatebrand-900">${km.rekapTotalPct}%</td>
+              </tr>`;
+            }).join('');
+            return `
+              <div class="card p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-extrabold text-slatebrand-900">${j}</h3>
+                  <span class="px-2.5 py-1 rounded-full bg-slatebrand-900 text-teal-200 text-[11px] font-bold">${jm.count} Generus</span>
+                </div>
+                <table class="w-full text-xs">
+                  <thead class="text-[10px] uppercase text-slate-400">
+                    <tr><th class="text-left pb-1">Kelas</th><th class="pb-1">Jml</th><th class="pb-1">Hadir</th><th class="pb-1">Mat.1 (A)</th><th class="pb-1">Mat.2</th><th class="pb-1">1&2</th></tr>
+                  </thead>
+                  <tbody>${klsRows}</tbody>
+                </table>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: CATATAN GURU (Kirim & Kotak Masuk)
+    // -------------------------------------------------------------------------
+    function renderCatatan(main) {
+      const u = state.user;
+      const visibleNotes = state.notes.filter(n =>
+        u.role === 'PPG' ? true : u.role === 'DESA' ? n.desa === u.desa : (n.desa === u.desa && n.kelompok === u.kelompok)
+      );
+
+      main.innerHTML = `
+        <div>
+          <h2 class="text-lg font-extrabold text-slatebrand-900">${u.role === 'KELOMPOK' ? 'Catatan ke Desa & Bid. Kurikulum PPG' : 'Kotak Masuk Catatan Guru'}</h2>
+          <p class="text-xs text-slatebrand-600">Saluran laporan kendala, kebutuhan modul, atau informasi pengajian gabungan antar kelompok, desa, dan PPG.</p>
+        </div>
+
+        ${u.role === 'KELOMPOK' ? `
+          <form id="note-form" class="card p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tujuan Catatan</label>
+                <select id="note-tujuan" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold">
+                  <option value="PPG & Desa">Bid. Kurikulum PPG & Desa</option>
+                  <option value="Desa">Pengurus Desa Saja</option>
+                  <option value="PPG">Bid. Kurikulum PPG Saja</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Isi Catatan</label>
+                <input id="note-isi" required type="text" placeholder="Tulis laporan/usulan untuk Desa atau PPG..." class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-400" />
+              </div>
+            </div>
+            <button type="submit" class="rounded-xl bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="send" class="h-3.5 w-3.5"></i> Kirim Catatan
+            </button>
+          </form>
+        ` : ''}
+
+        <div class="space-y-2.5">
+          ${visibleNotes.length ? visibleNotes.map(n => `
+            <div class="card p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-slatebrand-900">${escapeHtml(n.kelompok)}</span>
+                  <span class="text-[11px] text-slate-500">Desa ${escapeHtml(n.desa)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slatebrand-50 text-slatebrand-700">${escapeHtml(n.tujuan)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${n.status === 'Baru' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${n.status}</span>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(n.isi)}</p>
+                <div class="text-[10px] text-slate-400">${n.date} · Oleh ${escapeHtml(n.pengirim)}</div>
+              </div>
+              ${u.role !== 'KELOMPOK' && n.status === 'Baru' ? `
+                <button data-mark-read="${n.id}" class="shrink-0 rounded-lg bg-slatebrand-50 hover:bg-slatebrand-100 text-slatebrand-900 px-2.5 py-1.5 text-[11px] font-bold">Tandai Dibaca</button>
+              ` : ''}
+            </div>
+          `).join('') : `<div class="card p-8 text-center text-xs text-slate-500">Belum ada catatan.</div>`}
+        </div>
+      `;
+
+      const nf = document.getElementById('note-form');
+      if (nf) {
+        nf.addEventListener('submit', e => {
+          e.preventDefault();
+          const isi = document.getElementById('note-isi').value.trim();
+          if (!isi) return;
+          state.notes.unshift({
+            id: 'N' + Date.now(),
+            date: state.sessionDate,
+            desa: u.desa,
+            kelompok: u.kelompok,
+            tujuan: document.getElementById('note-tujuan').value,
+            pengirim: 'Guru Kel. ' + u.kelompok,
+            isi,
+            status: 'Baru'
+          });
+          persistMeta();
+          showToast('Catatan berhasil dikirim ke ' + document.getElementById('note-tujuan').value + '!', 'success');
+          renderView();
+        });
+      }
+      document.querySelectorAll('[data-mark-read]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const n = state.notes.find(x => x.id === btn.dataset.markRead);
+          if (n) { n.status = 'Dibaca'; persistMeta(); renderView(); }
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: KATALOG KURIKULUM PPG (dari file Excel silabus user)
+    // -------------------------------------------------------------------------
+    function renderKurikulum(main) {
+      const classes = Object.keys(SEED.syllabus);
+      main.innerHTML = `
+        <div>
+          <h2 class="text-lg font-extrabold text-slatebrand-900">Katalog Materi Kurikulum PPG</h2>
+          <p class="text-xs text-slatebrand-600">Ditarik langsung dari lampiran silabus (PAUD, SD Kelas 1–6, SMP Kelas 7–9) serta standar Remaja & Pranikah.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${classes.map(cls => {
+            const s = SEED.syllabus[cls];
+            return `
+              <div class="card p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-extrabold text-slatebrand-900">${cls}</h3>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-100">Materi 1 & 2</span>
+                </div>
+                <div class="text-xs space-y-1.5 text-slate-700">
+                  <div><b class="text-slatebrand-900">BTA:</b> ${(s.bta || []).slice(0, 3).map(escapeHtml).join('; ')}</div>
+                  <div><b class="text-slatebrand-900">Hafalan Al-Qur'an:</b> ${(s.hafalan_quran || []).slice(0, 3).map(escapeHtml).join('; ')}</div>
+                  <div><b class="text-slatebrand-900">Hafalan Do'a/Dalil:</b> ${(s.hafalan_doa || []).slice(0, 3).map(escapeHtml).join('; ')}</div>
+                  <div><b class="text-blue-800">Materi 2 (Ibadah/Akhlaq/Kemandirian):</b> ${[...(s.ibadah || []).slice(0,1), ...(s.akhlaq || []).slice(0,1), ...(s.kemandirian || []).slice(0,1)].map(escapeHtml).join('; ')}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: TUTUP BUKU TGL 10 & EKSPOR
+    // -------------------------------------------------------------------------
+    function renderPengaturan(main) {
+      const u = state.user;
+      main.innerHTML = `
+        <div>
+          <h2 class="text-lg font-extrabold text-slatebrand-900">Tutup Buku Bulanan (Tgl 10) & Ekspor Data</h2>
+          <p class="text-xs text-slatebrand-600">Data riwayat tidak pernah dihapus agar rekap semester dan tahunan tetap akurat. Sistem menggunakan penguncian periode (Auto-Lock).</p>
+        </div>
+
+        <div class="card p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slatebrand-900">Status Kunci Periode Bulanan</h3>
+          <div class="divide-y divide-slate-100">
+            ${['2026-12', '2026-11'].map(p => {
+              const isLocked = !!state.locks[p];
+              return `
+                <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-bold text-slatebrand-900">${p === '2026-12' ? 'Desember 2026 (Bulan Berjalan)' : 'November 2026 (Batas Tgl 10 Des)'}</div>
+                    <div class="text-xs text-slate-500">${isLocked ? 'Terkunci — Guru hanya bisa melihat rekap (read-only)' : 'Aktif — Guru dapat input presensi & nilai'}</div>
+                  </div>
+                  ${u.role === 'PPG' ? `
+                    <button data-toggle-lock="${p}" class="rounded-xl px-3.5 py-2 text-xs font-bold transition ${isLocked ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'}">
+                      ${isLocked ? 'Buka Kunci Manual' : 'Kunci Periode (Tutup Buku)'}
+                    </button>
+                  ` : `<span class="text-xs font-bold px-3 py-1.5 rounded-xl ${isLocked ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${isLocked ? 'Terkunci' : 'Aktif'}</span>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-slatebrand-900">Unduh Rekapitulasi Data (CSV)</h3>
+            <p class="text-xs text-slate-500">Cocok untuk arsip rapat PPG, Desa, atau impor ke Excel / Google Sheets.</p>
+          </div>
+          <button id="export-csv-btn" class="rounded-xl bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-4 py-2.5 text-xs font-bold flex items-center gap-2">
+            <i data-lucide="download" class="h-4 w-4"></i> Unduh CSV (${escapeHtml(state.period)})
+          </button>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-toggle-lock]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.toggleLock;
+          state.locks[p] = !state.locks[p];
+          persistMeta();
+          updateChrome();
+          renderView();
+          showToast(`Periode ${p} berhasil ${state.locks[p] ? 'dikunci' : 'dibuka kembali'}.`, 'info');
+        });
+      });
+      document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
+    }
+
+    function exportCsv() {
+      const scoped = getScopedGenerus();
+      const rows = [['ID', 'Desa', 'Kelompok', 'Nama', 'Jenjang', 'Kelas', 'Kehadiran%', 'Materi1_A', 'Materi1_B', 'Materi1_A%', 'Materi2%', 'Rekap_Materi_1_2%']];
+      scoped.forEach(g => {
+        const gm = getMetricsForList([g]);
+        rows.push([g.id, g.desa, g.kelompok, g.nama, g.jenjang, g.kelas, gm.attPct, gm.m1A, gm.m1B, gm.m1PctA, gm.m2Pct, gm.rekapTotalPct]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `portal-generus-${state.user.role.toLowerCase()}-${state.period}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV rekap berhasil diunduh!', 'success');
+    }
+
+    // Init icons on login screen
+    lucide.createIcons();
   </script>
 </body>
 </html>
