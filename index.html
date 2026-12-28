@@ -499,31 +499,42 @@
       };
 
       const targetKey = mapKelas[kelas] || kelas;
-      const items = kd[targetKey];
-      if (!Array.isArray(items) || !items.length) {
+      const rawNode = kd[targetKey];
+      if (!rawNode) {
         return [`${kategori} — sesuai jadwal (${kelas})`];
       }
 
       // Ambil bulan dari tanggal sesi (1..12)
-      const bulanAngka = getBulanNumberFromDate(state.sessionDate);
-      const mapKategori = {
-        "BTA": ['bta', 'iqro', 'tilawati', 'alquran', 'al-quran', 'baca'],
-        "Hafalan Al-Qur'an": ['surat', 'juz', 'ayat', 'hafalan'],
-        "Hafalan Do'a & Dalil": ['doa', 'do\'a', 'dalil', 'hadits', 'hadis']
-      };
-      const keywords = mapKategori[kategori] || [];
+      const bulanAngka = String(getBulanNumberFromDate(state.sessionDate));
 
-      // Filter berdasarkan bulan sesi jika properti bulan tersedia
-      let filtered = items.filter(it => {
-        if (it.bulan === undefined || it.bulan === null) return true;
-        return String(it.bulan) === String(bulanAngka);
-      });
-      if (!filtered.length) filtered = items;
+      // Jika berbentuk Object { 1: [...], 2: [...], ... }, ambil array bulan yang sesuai
+      let items = [];
+      if (Array.isArray(rawNode)) {
+        items = rawNode;
+      } else if (typeof rawNode === 'object') {
+        if (Array.isArray(rawNode[bulanAngka])) {
+          items = rawNode[bulanAngka];
+        } else {
+          // Cadangan jika bulan tidak cocok: gabungkan semua bulan
+          items = Object.values(rawNode).flat();
+        }
+      }
+
+      if (!items.length) {
+        return [`${kategori} — sesuai jadwal (${kelas})`];
+      }
 
       // Filter ringan berdasarkan kata kunci kategori
+      const mapKategori = {
+        "BTA": ['bta', 'iqro', 'tilawati', 'alquran', 'al-quran', 'baca', 'surat', 'juz', 'ayat'],
+        "Hafalan Al-Qur'an": ['surat', 'juz', 'ayat', 'hafalan', 'alquran', 'al-quran'],
+        "Hafalan Do'a & Dalil": ['doa', "do'a", 'dalil', 'hadits', 'hadis', 'bacaan']
+      };
+      const keywords = mapKategori[kategori] || [];
+      let filtered = items;
       if (keywords.length) {
-        const byCat = filtered.filter(it => {
-          const text = JSON.stringify(it).toLowerCase();
+        const byCat = items.filter(it => {
+          const text = (typeof it === 'string' ? it : JSON.stringify(it)).toLowerCase();
           return keywords.some(kw => text.includes(kw));
         });
         if (byCat.length) filtered = byCat;
@@ -531,7 +542,7 @@
 
       const labels = filtered.map(it => {
         if (typeof it === 'string') return it;
-        return it.materi || it.judul || it.nama || it.target || it.isi || JSON.stringify(it);
+        return it.materi || it.judul || it.nama || it.target || it.isi || it.sub_materi || JSON.stringify(it);
       }).filter(Boolean);
 
       return labels.length ? [...new Set(labels)] : [`${kategori} — sesuai jadwal`];
