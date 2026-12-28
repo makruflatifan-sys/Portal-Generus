@@ -486,24 +486,38 @@
       ];
     }
 
+    // Mapping bulan kalender (1=Jan..12=Des) ke bulan_no silabus (1=Juli..12=Juni)
+    function getBulanSilabusNoFromDate(dateStr) {
+      const m = parseInt(getBulanNumberFromDate(dateStr), 10); // 1=Jan..12=Des
+      // Juli(7)->1, Agt(8)->2, ..., Des(12)->6, Jan(1)->7, Feb(2)->8, ..., Jun(6)->12
+      return m >= 7 ? (m - 6) : (m + 6);
+    }
+
     function getKurikulumOptionsForKelas(kelas, kategori) {
-      const kd = window.KURIKULUM_DATA;
-      if (!kd || !kd.data) return [`${kategori} — sesuai jadwal`];
-      const mapKelas = {
-        'PAUD': 'PAUD',
-        'SD 1': 'SD Kls 1 (Target Bulanan)', 'SD 2': 'SD Kls 2 (Target Bulanan)',
-        'SD 3': 'SD Kls 3 (Target Bulanan)', 'SD 4': 'SD Kls 4 (Target Bulanan)',
-        'SD 5': 'SD Kls 5 (Target Bulanan)', 'SD 6': 'SD Kls 6 (Target Bulanan)',
-        'SMP 7': 'Praremaja (7-9)', 'SMP 8': 'Praremaja (7-9)', 'SMP 9': 'Praremaja (7-9)',
-        'SMA/SMK': 'Remaja (1-3)', 'Pranikah': 'Pra Nikah (1-4)'
-      };
-      const keyJenjang = mapKelas[kelas] || Object.keys(kd.data).find(k => k.toLowerCase().includes(kelas.toLowerCase())) || 'PAUD';
-      const bln = getBulanNumberFromDate(state.sessionDate);
-      const list = kd.data[keyJenjang]?.[bln] || [];
-      if (Array.isArray(list) && list.length) {
-        return list.map(item => typeof item === 'string' ? item : (item.materi || item.judul || '')).filter(Boolean);
+      const sbData = window.SILABUS_12_BULAN;
+      if (!sbData || !sbData.kalender_silabus_12_bulan) {
+        return [`${kategori} — sesuai jadwal`];
       }
-      return [`${kategori} — Bulan ${bln}`];
+
+      // Kelompokkan kelas ke 4 jenjang silabus
+      let keyJenjang = 'caberawit';
+      if (['SMP 7', 'SMP 8', 'SMP 9'].includes(kelas)) keyJenjang = 'praremaja';
+      else if (kelas === 'SMA/SMK') keyJenjang = 'remaja';
+      else if (kelas === 'Pranikah') keyJenjang = 'pranikah';
+
+      const bulanNo = getBulanSilabusNoFromDate(state.sessionDate);
+      const listBulan = sbData.kalender_silabus_12_bulan[keyJenjang]?.silabus_12_bulan || [];
+      const row = listBulan.find(item => Number(item.bulan_no) === bulanNo);
+
+      if (row) {
+        if (kategori === 'BTA' && row.kelompok_1_bta) return [row.kelompok_1_bta];
+        if ((kategori === "Hafalan Al-Qur'an" || kategori === "Hafalan Do'a & Dalil") && row.kelompok_1_hafalan) {
+          return [row.kelompok_1_hafalan];
+        }
+        // Gabungkan opsi Kelompok 1 & 2 jika kategori lain
+        return [row.kelompok_1_bta, row.kelompok_1_hafalan, row.kelompok_2].filter(Boolean);
+      }
+      return [`${kategori} — Bulan ${bulanNo}`];
     }
 
     // Cek jadwal buka Kartu Rapor Resmi: Akhir Des / Awal Jan (Smt 1) & Akhir Jul / Awal Agt (Smt 2)
@@ -2255,55 +2269,80 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW: KATALOG KURIKULUM (Filter tab berisi saja + Dropdown Jenjang & Bulan 1–12)
+    // VIEW: KATALOG KURIKULUM (Membaca window.SILABUS_12_BULAN)
     // -------------------------------------------------------------------------
     function renderKurikulum(main) {
-      const kd = window.KURIKULUM_DATA;
-      if (!kd || !kd.data) {
-        main.innerHTML = `<div class="card p-6 text-sm text-slate-600">File <b>kurikulum-data.js</b> belum termuat.</div>`;
+      const sbData = window.SILABUS_12_BULAN;
+      if (!sbData || !sbData.kalender_silabus_12_bulan) {
+        main.innerHTML = `<div class="card p-6 text-sm text-slate-600">File <b>kurikulum-data.js</b> (SILABUS_12_BULAN) belum termuat.</div>`;
         return;
       }
 
-      // Filter hanya jenjang yang benar-benar punya isi
-      const validKeys = Object.keys(kd.data).filter(k => {
-        const obj = kd.data[k];
-        return obj && Object.values(obj).some(arr => Array.isArray(arr) && arr.length > 0);
-      });
-      if (!state.katJenjang || !validKeys.includes(state.katJenjang)) state.katJenjang = validKeys[0] || '';
+      const cal = sbData.kalender_silabus_12_bulan;
+      const validKeys = Object.keys(cal); // caberawit, praremaja, remaja, pranikah
+      if (!state.katJenjang || !validKeys.includes(state.katJenjang)) {
+        state.katJenjang = validKeys[0] || 'caberawit';
+      }
 
-      const bulanList = kd.data[state.katJenjang]?.[state.katBulan] || [];
-      const rowsHtml = bulanList.length
-        ? bulanList.map((item, idx) => {
-            const txt = typeof item === 'string' ? item : (item.materi || item.judul || '');
-            return `<div class="py-2 px-3 border-b border-slate-100 text-xs text-slatebrand-900 flex gap-2">
-              <span class="font-bold text-teal-700 shrink-0">${idx + 1}.</span>
-              <span>${escapeHtml(txt)}</span>
-            </div>`;
-          }).join('')
-        : `<div class="p-6 text-center text-xs text-slate-500">Tidak ada rincian materi pada Bulan ${escapeHtml(state.katBulan)} untuk jenjang ini.</div>`;
+      const jenjangObj = cal[state.katJenjang];
+      const listBulan = jenjangObj?.silabus_12_bulan || [];
+      const bulanAktif = listBulan.find(item => String(item.bulan_no) === String(state.katBulan)) || listBulan[0];
+
+      const detailHtml = bulanAktif ? `
+        <div class="p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-slatebrand-100 text-slatebrand-900 font-bold">${escapeHtml(bulanAktif.semester)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-bold">Mode: ${escapeHtml(bulanAktif.mode_kbm)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">Bobot Efektif: ${Math.round((bulanAktif.bobot_efektif || 0) * 100)}%</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">Ekstra: ${escapeHtml(bulanAktif.status_ekstra)}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/60">
+              <div class="font-bold text-slatebrand-900 mb-1">Kelompok 1 — BTA</div>
+              <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_1_bta || '-')}</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/60">
+              <div class="font-bold text-slatebrand-900 mb-1">Kelompok 1 — Hafalan Al-Qur'an, Doa & Dalil</div>
+              <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_1_hafalan || '-')}</div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-blue-200 p-3 bg-blue-50/40">
+            <div class="font-bold text-blue-900 mb-1">Kelompok 2 (Umum)</div>
+            <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_2 || '-')}</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 p-3 bg-amber-50/40">
+            <div class="font-bold text-amber-900 mb-1">Olahraga & Seni (Ekstra)</div>
+            <div class="text-slate-700">${escapeHtml(bulanAktif.ekstra_raw || '-')}</div>
+          </div>
+          <div class="text-[11px] text-slate-500">
+            <b>Catatan:</b> ${escapeHtml(bulanAktif.catatan_penyesuaian || '-')} &nbsp;|&nbsp;
+            <b>Output Evaluasi:</b> ${escapeHtml(bulanAktif.output_evaluasi || '-')}
+          </div>
+        </div>
+      ` : `<div class="p-6 text-center text-xs text-slate-500">Data bulan ini tidak ditemukan.</div>`;
 
       main.innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-extrabold text-slatebrand-900">Katalog Kurikulum PAUD – Pra Nikah</h2>
-              <p class="text-xs text-slatebrand-600">Menampilkan ${validKeys.length} jenjang aktif dengan pilihan 12 bulan lengkap.</p>
+              <h2 class="text-lg font-extrabold text-slatebrand-900">Katalog Kurikulum 12 Bulan (TA ${escapeHtml(sbData.meta_umum?.tahun_ajaran || '2026/2027')})</h2>
+              <p class="text-xs text-slatebrand-600">Menampilkan ${validKeys.length} jenjang aktif (Caberawit, Praremaja, Remaja, Pranikah).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="kat-jenjang-sel" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-2 text-xs font-bold text-slatebrand-900 shadow-sm outline-none">
-                ${validKeys.map(k => `<option value="${escapeHtml(k)}" ${state.katJenjang === k ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}
+                ${validKeys.map(k => `<option value="${escapeHtml(k)}" ${state.katJenjang === k ? 'selected' : ''}>${escapeHtml(cal[k].label)}</option>`).join('')}
               </select>
               <select id="kat-bulan-sel" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-2 text-xs font-bold text-slatebrand-900 shadow-sm outline-none">
-                ${Array.from({ length: 12 }, (_, i) => i + 1).map(b => `<option value="${b}" ${String(state.katBulan) === String(b) ? 'selected' : ''}>Bulan ${b}</option>`).join('')}
+                ${listBulan.map(item => `<option value="${item.bulan_no}" ${String(state.katBulan) === String(item.bulan_no) ? 'selected' : ''}>Bulan ${item.bulan_no} — ${escapeHtml(item.bulan)}</option>`).join('')}
               </select>
             </div>
           </div>
           <div class="card overflow-hidden">
             <div class="bg-slatebrand-900 text-white px-4 py-2.5 text-xs font-bold flex items-center justify-between">
-              <span>${escapeHtml(state.katJenjang)}</span>
-              <span class="text-teal-200">Bulan ke-${escapeHtml(state.katBulan)}</span>
+              <span>${escapeHtml(jenjangObj.label)}</span>
+              <span class="text-teal-200">${bulanAktif ? `Bulan ${bulanAktif.bulan_no} (${escapeHtml(bulanAktif.bulan)})` : ''}</span>
             </div>
-            <div class="divide-y divide-slate-100 max-h-[60vh] overflow-y-auto">${rowsHtml}</div>
+            ${detailHtml}
           </div>
         </div>
       `;
@@ -2392,3 +2431,4 @@
   </script>
 </body>
 </html>
+```[cite: 17, 18]
