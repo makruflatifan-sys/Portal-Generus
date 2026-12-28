@@ -504,38 +504,45 @@
         return [`${kategori} — sesuai jadwal (${kelas})`];
       }
 
-      // Ambil bulan dari tanggal sesi (1..12)
       const bulanAngka = String(getBulanNumberFromDate(state.sessionDate));
 
-      // Jika berbentuk Object { 1: [...], 2: [...], ... }, ambil array bulan yang sesuai
       let items = [];
       if (Array.isArray(rawNode)) {
         items = rawNode;
       } else if (typeof rawNode === 'object') {
-        if (Array.isArray(rawNode[bulanAngka])) {
-          items = rawNode[bulanAngka];
-        } else {
-          // Cadangan jika bulan tidak cocok: gabungkan semua bulan
-          items = Object.values(rawNode).flat();
-        }
+        items = Array.isArray(rawNode[bulanAngka])
+          ? rawNode[bulanAngka]
+          : Object.values(rawNode).flat();
       }
 
       if (!items.length) {
         return [`${kategori} — sesuai jadwal (${kelas})`];
       }
 
-      // Filter ringan berdasarkan kata kunci kategori
-      const mapKategori = {
-        "BTA": ['bta', 'iqro', 'tilawati', 'alquran', 'al-quran', 'baca', 'surat', 'juz', 'ayat'],
-        "Hafalan Al-Qur'an": ['surat', 'juz', 'ayat', 'hafalan', 'alquran', 'al-quran'],
-        "Hafalan Do'a & Dalil": ['doa', "do'a", 'dalil', 'hadits', 'hadis', 'bacaan']
+      // Filter ketat agar BTA, Hafalan Al-Qur'an, dan Hafalan Do'a & Dalil tidak tercampur
+      const rules = {
+        "BTA": {
+          include: ['bacaan al-qur', 'bta', 'iqro', 'tilawati', 'membaca al-qur', 'baca al-qur', 'pegon'],
+          exclude: ['doa', "do'a", 'dalil', 'hafalan', 'makna al-', 'kitab']
+        },
+        "Hafalan Al-Qur'an": {
+          include: ['hafalan surat', 'hafalan al-qur', 'hafalan juz', 'hafalan ayat', 'menghafal surat', 'surat-surat pendek'],
+          exclude: ['bacaan al-qur', 'doa', "do'a", 'dalil', 'makna al-', 'kitab']
+        },
+        "Hafalan Do'a & Dalil": {
+          include: ['doa', "do'a", 'dalil', 'asmaul husna', 'dzikir'],
+          exclude: ['bacaan al-qur', 'iqro', 'tilawati', 'makna al-', 'kitabul', 'kitab']
+        }
       };
-      const keywords = mapKategori[kategori] || [];
+
+      const rule = rules[kategori];
       let filtered = items;
-      if (keywords.length) {
+      if (rule) {
         const byCat = items.filter(it => {
-          const text = (typeof it === 'string' ? it : JSON.stringify(it)).toLowerCase();
-          return keywords.some(kw => text.includes(kw));
+          const text = (typeof it === 'string' ? it : (it.materi || it.judul || it.nama || it.target || it.isi || JSON.stringify(it))).toLowerCase();
+          const matchIn = rule.include.some(kw => text.includes(kw));
+          const matchEx = rule.exclude.some(kw => text.includes(kw));
+          return matchIn && !matchEx;
         });
         if (byCat.length) filtered = byCat;
       }
@@ -545,7 +552,7 @@
         return it.materi || it.judul || it.nama || it.target || it.isi || it.sub_materi || JSON.stringify(it);
       }).filter(Boolean);
 
-      return labels.length ? [...new Set(labels)] : [`${kategori} — sesuai jadwal`];
+      return labels.length ? [...new Set(labels)] : [`${kategori} — belum ada target di bulan ini`];
     }
     // Cek jadwal buka Kartu Rapor Resmi: Akhir Des / Awal Jan (Smt 1) & Akhir Jul / Awal Agt (Smt 2)
     function isRaporWindowOpen() {
