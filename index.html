@@ -11,8 +11,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- File data terpisah di repositori GitHub -->
-  <script src="kurikulum-data.js?v=20261228" defer></script>
+  <!-- File data kurikulum terpisah per jenjang -->
+  <script src="kurikulum-caberawit.js" defer></script>
+  <script src="kurikulum-praremaja.js" defer></script>
+  <script src="kurikulum-remaja.js" defer></script>
+  <script src="kurikulum-pranikah.js" defer></script>
+  <script src="materi-29-karakter.js" defer></script>
   <script>
     tailwind.config = {
       theme: {
@@ -199,6 +203,14 @@
         <div class="my-3 border-t border-white/15 shrink-0"></div>
 
         <div class="rounded-2xl bg-[#EDF2F7] p-2 space-y-0.5 mb-3 shadow-inner shrink-0">
+          <button data-nav="katalog29" class="util-item" data-util-nav="katalog29">
+            <i data-lucide="book-open-check" class="h-4 w-4 shrink-0"></i>
+            <span class="nav-label truncate">29 Karakter (12 Bln)</span>
+          </button>
+          <button data-nav="kurikulum" class="util-item" data-util-nav="kurikulum">
+            <i data-lucide="book-open" class="h-4 w-4 shrink-0"></i>
+            <span class="nav-label truncate">Katalog Kurikulum</span>
+          </button>
           <button data-nav="pengaturan" class="util-item" data-util-nav="pengaturan">
             <i data-lucide="settings" class="h-4 w-4 shrink-0"></i>
             <span class="nav-label truncate">Tutup Buku & CSV</span>
@@ -484,67 +496,57 @@
       return m >= 7 ? (m - 6) : (m + 6);
     }
 
-    function getKurikulumOptionsForKelas(kelas, kategori) {
-      const kd = window.KURIKULUM_DATA?.data;
-      if (!kd) return [`${kategori} — data belum termuat`];
-
-      const mapKelas = {
-        'PAUD': 'PAUD',
-        'SD 1': 'SD Kls 1 (Target Bulanan)',
-        'SD 2': 'SD Kls 2 (Target Bulanan)',
-        'SD 3': 'SD Kls 3 (Target Bulanan)',
-        'SD 4': 'SD Kls 4 (Target Bulanan)',
-        'SD 5': 'SD Kls 5 (Target Bulanan)',
-        'SD 6': 'SD Kls 6 (Target Bulanan)'
+    function getKurikulumByJenjang() {
+      return {
+        caberawit: window.KURIKULUM_CABERAWIT,
+        praremaja: window.KURIKULUM_PRAREMAJA,
+        remaja: window.KURIKULUM_REMAJA,
+        pranikah: window.KURIKULUM_PRANIKAH
       };
+    }
 
-      const targetKey = mapKelas[kelas] || kelas;
-      const rawNode = kd[targetKey];
-      if (!rawNode) return [`${kategori} — belum ada data (${kelas})`];
+    function getKurikulumOptionsForKelas(kelas, kategori) {
+      const KURIKULUM_BY_JENJANG = getKurikulumByJenjang();
 
-      const bulanAngka = String(getBulanNumberFromDate(state.sessionDate));
-      let items = [];
-      if (Array.isArray(rawNode)) {
-        items = rawNode;
-      } else if (typeof rawNode === 'object') {
-        items = Array.isArray(rawNode[bulanAngka])
-          ? rawNode[bulanAngka]
-          : Object.values(rawNode).flat();
+      // Kelompokkan kelas ke 4 jenjang silabus
+      let keyJenjang = 'caberawit';
+      if (['SMP 7', 'SMP 8', 'SMP 9'].includes(kelas)) keyJenjang = 'praremaja';
+      else if (kelas === 'SMA/SMK') keyJenjang = 'remaja';
+      else if (kelas === 'Pranikah') keyJenjang = 'pranikah';
+
+      const bulanNo = String(getBulanSilabusNoFromDate(state.sessionDate));
+      const jenjangData = KURIKULUM_BY_JENJANG[keyJenjang];
+      const dataObj = jenjangData?.data;
+
+      if (dataObj) {
+        const kelasData = dataObj[kelas] || dataObj[Object.keys(dataObj)[0]];
+        const bulanData = kelasData?.[bulanNo];
+        if (bulanData) {
+          if (bulanData[kategori] && Array.isArray(bulanData[kategori]) && bulanData[kategori].length) {
+            return bulanData[kategori];
+          }
+          // Gabungkan semua item kategori pada bulan aktif jika nama kategori tidak persis sama
+          const combined = Object.values(bulanData).flat().filter(Boolean);
+          if (combined.length) return combined;
+        }
       }
 
-      // Ambil teks murni tiap item
-      const allLabels = items.map(it => {
-        if (typeof it === 'string') return it.trim();
-        return String(it.materi || it.judul || it.nama || it.target || it.isi || it.sub_materi || '').trim();
-      }).filter(Boolean);
-
-      // Filter tegas per kategori (TIDAK pernah fallback ke semua item)
-      const rules = {
-        "BTA": {
-          include: ['bacaan al-qur', 'bta', 'iqro', 'tilawati', 'pegon', 'membaca al-qur'],
-          exclude: ['doa', "do'a", 'dalil', 'hafalan', 'makna al-', 'kitab', 'asmaul husna', 'dzikir', 'sholat', 'sunah']
-        },
-        "Hafalan Al-Qur'an": {
-          include: ['hafalan surat', 'hafalan al-qur', 'hafalan juz', 'hafalan ayat', 'menghafal surat', 'surat-surat pendek', 'murojaah'],
-          exclude: ['bacaan al-qur', 'doa', "do'a", 'dalil', 'makna al-', 'kitab']
-        },
-        "Hafalan Do'a & Dalil": {
-          include: ['doa', "do'a", 'dalil', 'asmaul husna', 'dzikir'],
-          exclude: ['bacaan al-qur', 'iqro', 'tilawati', 'makna al-', 'kitabul', 'kitab', 'mempraktikkan shalat', 'mengetahui hukum', 'mengetahui haramnya']
+      // Fallback ke format lama window.SILABUS_12_BULAN jika ada
+      const sbData = window.SILABUS_12_BULAN;
+      if (sbData && sbData.kalender_silabus_12_bulan) {
+        const listBulan = sbData.kalender_silabus_12_bulan[keyJenjang]?.silabus_12_bulan || [];
+        const row = listBulan.find(item => Number(item.bulan_no) === Number(bulanNo));
+        if (row) {
+          if (kategori === 'BTA' && row.kelompok_1_bta) return [row.kelompok_1_bta];
+          if ((kategori === "Hafalan Al-Qur'an" || kategori === "Hafalan Do'a & Dalil") && row.kelompok_1_hafalan) {
+            return [row.kelompok_1_hafalan];
+          }
+          return [row.kelompok_1_bta, row.kelompok_1_hafalan, row.kelompok_2].filter(Boolean);
         }
-      };
-
-      const rule = rules[kategori];
-      const filtered = rule
-        ? allLabels.filter(txt => {
-            const low = txt.toLowerCase();
-            return rule.include.some(kw => low.includes(kw)) && !rule.exclude.some(kw => low.includes(kw));
-          })
-        : allLabels;
-
-      const unique = [...new Set(filtered)];
-      return unique.length ? unique : [`${kategori} — tidak ada target di bulan ini`];
+      }
+      return [`${kategori} — Bulan ${bulanNo}`];
     }
+
     // Cek jadwal buka Kartu Rapor Resmi: Akhir Des / Awal Jan (Smt 1) & Akhir Jul / Awal Agt (Smt 2)
     function isRaporWindowOpen() {
       const now = new Date();
@@ -1054,6 +1056,8 @@
       else if (v === 'jenjang') renderJenjang(main);
       else if (v === 'generus') renderGenerus(main);
       else if (v === 'catatan') renderCatatan(main);
+      else if (v === 'katalog29') renderKatalog29(main);
+      else if (v === 'kurikulum') renderKurikulum(main);
       else if (v === 'pengaturan') renderPengaturan(main);
       lucide.createIcons();
     }
@@ -2246,6 +2250,132 @@
           }
         });
       });
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: KATALOG 29 KARAKTER (Fix Bulan 0..11 & JSON mentah)
+    // -------------------------------------------------------------------------
+    function renderKatalog29(main) {
+      const kData = window.KATALOG_29_KARAKTER || window.DATA_29_KARAKTER?.katalog || [];
+      const targetList = getTarget29List();
+
+      const blnCards = targetList.map(t => `
+        <div class="rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs">
+          <div class="font-extrabold text-teal-800">${escapeHtml(t.label)}</div>
+          <div class="text-slate-700 mt-0.5">${escapeHtml(t.isi)}</div>
+        </div>
+      `).join('');
+
+      const items = kData.map((k, i) => `
+        <details class="card overflow-hidden group">
+          <summary class="px-4 py-3 font-bold text-sm text-slatebrand-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
+            <span>${i + 1}. ${escapeHtml(k.judul || k.nama || '')}</span>
+            <i data-lucide="chevron-down" class="h-4 w-4 text-slate-400"></i>
+          </summary>
+          <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3 text-xs">
+            ${k.pengertian ? `<div><span class="font-bold text-slatebrand-900">Pengertian:</span> ${escapeHtml(k.pengertian)}</div>` : ''}
+            ${k.dalilArab || k.dalil_arab ? `<div dir="rtl" class="arabic-text text-right bg-slate-50 p-3 rounded-xl border border-slate-200 text-slatebrand-900">${k.dalilArab || k.dalil_arab}</div>` : ''}
+            ${k.contohPraktik || k.contoh_praktik ? `<div><span class="font-bold text-slatebrand-900">Contoh Praktik:</span> ${escapeHtml(k.contohPraktik || k.contoh_praktik)}</div>` : ''}
+          </div>
+        </details>
+      `).join('');
+
+      main.innerHTML = `
+        <div class="space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slatebrand-900">29 Karakter Luhur — Pembagian 12 Bulan</h2>
+            <p class="text-xs text-slatebrand-600">Dilengkapi pengertian, dalil Arab utuh, dan contoh praktik.</p>
+          </div>
+          <div class="card p-4 space-y-3">
+            <h3 class="text-sm font-bold text-slatebrand-900">Jadwal 12 Bulan</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">${blnCards}</div>
+          </div>
+          <div class="space-y-2.5">${items || `<div class="card p-6 text-xs text-slate-500">Data 29 karakter belum termuat.</div>`}</div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: KATALOG KURIKULUM (Membaca window.SILABUS_12_BULAN)
+    // -------------------------------------------------------------------------
+    function renderKurikulum(main) {
+      const sbData = window.SILABUS_12_BULAN;
+      if (!sbData || !sbData.kalender_silabus_12_bulan) {
+        main.innerHTML = `<div class="card p-6 text-sm text-slate-600">File <b>kurikulum-data.js</b> (SILABUS_12_BULAN) belum termuat.</div>`;
+        return;
+      }
+
+      const cal = sbData.kalender_silabus_12_bulan;
+      const validKeys = Object.keys(cal); // caberawit, praremaja, remaja, pranikah
+      if (!state.katJenjang || !validKeys.includes(state.katJenjang)) {
+        state.katJenjang = validKeys[0] || 'caberawit';
+      }
+
+      const jenjangObj = cal[state.katJenjang];
+      const listBulan = jenjangObj?.silabus_12_bulan || [];
+      const bulanAktif = listBulan.find(item => String(item.bulan_no) === String(state.katBulan)) || listBulan[0];
+
+      const detailHtml = bulanAktif ? `
+        <div class="p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-slatebrand-100 text-slatebrand-900 font-bold">${escapeHtml(bulanAktif.semester)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-bold">Mode: ${escapeHtml(bulanAktif.mode_kbm)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">Bobot Efektif: ${Math.round((bulanAktif.bobot_efektif || 0) * 100)}%</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">Ekstra: ${escapeHtml(bulanAktif.status_ekstra)}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/60">
+              <div class="font-bold text-slatebrand-900 mb-1">Kelompok 1 — BTA</div>
+              <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_1_bta || '-')}</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/60">
+              <div class="font-bold text-slatebrand-900 mb-1">Kelompok 1 — Hafalan Al-Qur'an, Doa & Dalil</div>
+              <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_1_hafalan || '-')}</div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-blue-200 p-3 bg-blue-50/40">
+            <div class="font-bold text-blue-900 mb-1">Kelompok 2 (Umum)</div>
+            <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_2 || '-')}</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 p-3 bg-amber-50/40">
+            <div class="font-bold text-amber-900 mb-1">Olahraga & Seni (Ekstra)</div>
+            <div class="text-slate-700">${escapeHtml(bulanAktif.ekstra_raw || '-')}</div>
+          </div>
+          <div class="text-[11px] text-slate-500">
+            <b>Catatan:</b> ${escapeHtml(bulanAktif.catatan_penyesuaian || '-')} &nbsp;|&nbsp;
+            <b>Output Evaluasi:</b> ${escapeHtml(bulanAktif.output_evaluasi || '-')}
+          </div>
+        </div>
+      ` : `<div class="p-6 text-center text-xs text-slate-500">Data bulan ini tidak ditemukan.</div>`;
+
+      main.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slatebrand-900">Katalog Kurikulum 12 Bulan (TA ${escapeHtml(sbData.meta_umum?.tahun_ajaran || '2026/2027')})</h2>
+              <p class="text-xs text-slatebrand-600">Menampilkan ${validKeys.length} jenjang aktif (Caberawit, Praremaja, Remaja, Pranikah).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="kat-jenjang-sel" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-2 text-xs font-bold text-slatebrand-900 shadow-sm outline-none">
+                ${validKeys.map(k => `<option value="${escapeHtml(k)}" ${state.katJenjang === k ? 'selected' : ''}>${escapeHtml(cal[k].label)}</option>`).join('')}
+              </select>
+              <select id="kat-bulan-sel" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-2 text-xs font-bold text-slatebrand-900 shadow-sm outline-none">
+                ${listBulan.map(item => `<option value="${item.bulan_no}" ${String(state.katBulan) === String(item.bulan_no) ? 'selected' : ''}>Bulan ${item.bulan_no} — ${escapeHtml(item.bulan)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="card overflow-hidden">
+            <div class="bg-slatebrand-900 text-white px-4 py-2.5 text-xs font-bold flex items-center justify-between">
+              <span>${escapeHtml(jenjangObj.label)}</span>
+              <span class="text-teal-200">${bulanAktif ? `Bulan ${bulanAktif.bulan_no} (${escapeHtml(bulanAktif.bulan)})` : ''}</span>
+            </div>
+            ${detailHtml}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('kat-jenjang-sel')?.addEventListener('change', e => { state.katJenjang = e.target.value; renderView(); });
+      document.getElementById('kat-bulan-sel')?.addEventListener('change', e => { state.katBulan = e.target.value; renderView(); });
     }
 
     // -------------------------------------------------------------------------
