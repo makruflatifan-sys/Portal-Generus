@@ -11,12 +11,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- File data kurikulum terpisah per jenjang -->
-  <script src="kurikulum-caberawit.js" defer></script>
-  <script src="kurikulum-praremaja.js" defer></script>
-  <script src="kurikulum-remaja.js" defer></script>
-  <script src="kurikulum-pranikah.js" defer></script>
-  <script src="materi-29-karakter.js" defer></script>
+  <!-- File data kurikulum terpisah per jenjang (dengan cache-buster agar GitHub Pages memuat versi terbaru) -->
+  <script src="kurikulum-caberawit.js?v=20261229" defer></script>
+  <script src="kurikulum-praremaja.js?v=20261229" defer></script>
+  <script src="kurikulum-remaja.js?v=20261229" defer></script>
+  <script src="kurikulum-pranikah.js?v=20261229" defer></script>
+  <script src="materi-29-karakter.js?v=20261229" defer></script>
   <script>
     tailwind.config = {
       theme: {
@@ -203,14 +203,6 @@
         <div class="my-3 border-t border-white/15 shrink-0"></div>
 
         <div class="rounded-2xl bg-[#EDF2F7] p-2 space-y-0.5 mb-3 shadow-inner shrink-0">
-          <button data-nav="katalog29" class="util-item" data-util-nav="katalog29">
-            <i data-lucide="book-open-check" class="h-4 w-4 shrink-0"></i>
-            <span class="nav-label truncate">29 Karakter (12 Bln)</span>
-          </button>
-          <button data-nav="kurikulum" class="util-item" data-util-nav="kurikulum">
-            <i data-lucide="book-open" class="h-4 w-4 shrink-0"></i>
-            <span class="nav-label truncate">Katalog Kurikulum</span>
-          </button>
           <button data-nav="pengaturan" class="util-item" data-util-nav="pengaturan">
             <i data-lucide="settings" class="h-4 w-4 shrink-0"></i>
             <span class="nav-label truncate">Tutup Buku & CSV</span>
@@ -519,7 +511,9 @@
       const dataObj = jenjangData?.data;
 
       if (dataObj) {
-        const kelasData = dataObj[kelas] || dataObj[Object.keys(dataObj)[0]];
+        const kTrim = String(kelas || '').trim();
+        const kKey = Object.keys(dataObj).find(k => k.toLowerCase() === kTrim.toLowerCase()) || Object.keys(dataObj)[0];
+        const kelasData = dataObj[kTrim] || dataObj[kKey];
         const bulanData = kelasData?.[bulanNo];
         if (bulanData) {
           if (bulanData[kategori] && Array.isArray(bulanData[kategori]) && bulanData[kategori].length) {
@@ -1003,6 +997,12 @@
     document.getElementById('refresh-data-btn').addEventListener('click', () => loadPortalData(true));
     document.getElementById('period-select').addEventListener('change', e => {
       state.period = e.target.value;
+      // Jika user memilih bulan spesifik (misal 2027-02), sinkronkan sessionDate ke bulan tersebut agar materi ikut berganti
+      if (/^\d{4}-\d{2}$/.test(state.period)) {
+        const day = (state.sessionDate || '2027-01-01').split('-')[2] || '01';
+        state.sessionDate = `${state.period}-${day}`;
+        hydrateDraftForDate(state.sessionDate);
+      }
       updateChrome();
       renderView();
     });
@@ -1395,7 +1395,14 @@
 
       document.getElementById('session-date').addEventListener('change', e => {
         state.sessionDate = e.target.value;
+        const ym = String(state.sessionDate || '').slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(ym)) {
+          state.period = ym;
+          const pSel = document.getElementById('period-select');
+          if (pSel && [...pSel.options].some(o => o.value === ym)) pSel.value = ym;
+        }
         hydrateDraftForDate(state.sessionDate);
+        updateChrome();
         renderView();
       });
       document.querySelectorAll('[data-gtab]').forEach(b => b.addEventListener('click', () => { state.guruTab = b.dataset.gtab; renderView(); }));
