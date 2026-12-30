@@ -331,9 +331,13 @@
       const set = new Set();
       state.sesi.forEach(s => {
         if (String(s.generus_id) === String(gid) && s.m1_nilai === 'A' && s.m1_materi) {
-          set.add(String(s.m1_materi).trim());
+          set.add(String(s.m1_materi).trim().toLowerCase());
         }
       });
+      const d = state.draftSession && state.draftSession[gid];
+      if (d && d.m1_nilai === 'A' && d.m1_materi) {
+        set.add(String(d.m1_materi).trim().toLowerCase());
+      }
       return set;
     }
 
@@ -475,26 +479,20 @@
     }
 
     function getTarget29List() {
-      const src = window.TARGET_29_BULANAN;
-      if (Array.isArray(src) && src.length) {
-        return src.map((item, i) => formatTarget29Item(item, i + 1));
-      }
-      if (src && typeof src === 'object') {
-        return Object.entries(src).map(([k, v], i) => formatTarget29Item(v, k || (i + 1)));
-      }
+      // Pembagian 12 bulan 29 Karakter Luhur (dari 29 KARAKTER (1).xlsx) lengkap dengan subjudul kelompok
       return [
-        { label: 'Bulan 1', isi: 'BAB I — Karakter Jujur' },
-        { label: 'Bulan 2', isi: 'BAB II — Karakter Amanah' },
-        { label: 'Bulan 3', isi: 'BAB III — Karakter Mujhid-Muzhid' },
-        { label: 'Bulan 4', isi: 'BAB IV — Karakter Rukun' },
-        { label: 'Bulan 5', isi: 'BAB IV — Karakter Rukun (Lanjutan)' },
-        { label: 'Bulan 6', isi: 'BAB V — Karakter Kompak' },
-        { label: 'Bulan 7', isi: 'BAB V — Karakter Kompak (Lanjutan)' },
-        { label: 'Bulan 8', isi: 'BAB VI — Karakter Kerjasama yang Baik' },
-        { label: 'Bulan 9', isi: 'BAB VI — Karakter Kerjasama yang Baik (Lanjutan)' },
-        { label: 'Bulan 10', isi: 'BAB VII — Karakter Sopan Santun' },
-        { label: 'Bulan 11', isi: 'BAB VII — Karakter Sopan Santun (Lanjutan)' },
-        { label: 'Bulan 12', isi: 'Evaluasi & Pembiasaan 29 Karakter Luhur' }
+        { label: 'Januari', subjudul: '1. TRI SUKSES', isi: 'Akhlaqul-Karimah & Alim-Faqih' },
+        { label: 'Februari', subjudul: '1. TRI SUKSES', isi: 'Mandiri' },
+        { label: 'Maret', subjudul: '2. 4 TALI KEIMANAN', isi: 'Bersyukur & Mengagungkan' },
+        { label: 'April', subjudul: '2. 4 TALI KEIMANAN', isi: "Mempersungguh & Berdo'a" },
+        { label: 'Mei', subjudul: '3. 6 TABIAT LUHUR', isi: 'Jujur, Amanah & Mujhid-Muzhid' },
+        { label: 'Juni', subjudul: '3. 6 TABIAT LUHUR', isi: 'Rukun, Kompak & Kerjasama yg Baik' },
+        { label: 'Juli', subjudul: '4. 5 SYARAT KERUKUNAN', isi: 'Terampil bicara baik (pait madu, enak didengar), Berwatak jujur (bisa percaya & dipercaya), Sabar (keporo ngalah, rebutan ngalah)' },
+        { label: 'Agustus', subjudul: '4. 5 SYARAT KERUKUNAN', isi: "Tidak merusak sesama jama'ah (diri, harta, kehormatan JM) & Saling memperhatikan serta menjaga perasaan" },
+        { label: 'September', subjudul: '5. 4 RODA BERPUTAR DALAM JM', isi: 'Yang ingat mengingatkan yang lupa & Yang bisa mengajari yang belum bisa' },
+        { label: 'Oktober', subjudul: '5. 4 RODA BERPUTAR DALAM JM', isi: 'Yang mampu membantu yang lemah & Yang salah diingatkan untuk bertaubat' },
+        { label: 'November', subjudul: '6. 3 PRINSIP KERJA JM', isi: 'Bener, Kurub & Janji' },
+        { label: 'Desember', subjudul: '7. 4 MAQODIRULLAH', isi: 'Nikmat (Bersyukur), Musibah (Istirjak), Cobaan (Sabar) & Salah (Bertaubat)' }
       ];
     }
 
@@ -1157,13 +1155,16 @@
             </div>
           </div>
 
-          <div class="rounded-2xl p-4 bg-blue-700 text-white shadow-md">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Materi (1 & 2 Umum)</div>
-            <div class="flex items-baseline gap-2 mt-0.5">
-              <div class="text-2xl font-extrabold">${m.rekapTotalPct}%</div>
-              <div class="text-[10px] text-blue-100">M1: <b>${m.m1PctA}%</b> · M2: <b>${m.m2Pct}%</b></div>
+          <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-blue-700 text-white shadow-md">
+            <div class="h-11 w-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="book-open" class="h-5 w-5"></i></div>
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Materi (1 & 2 Umum)</div>
+              <div class="flex items-baseline gap-2 mt-0.5 flex-wrap">
+                <div class="text-2xl font-extrabold">${m.rekapTotalPct}%</div>
+                <div class="text-[10px] text-blue-100">M1: <b>${m.m1PctA}%</b> · M2: <b>${m.m2Pct}%</b></div>
+              </div>
+              <div class="text-[10px] text-blue-100/80 mt-0.5">Tidak termasuk 29 Karakter</div>
             </div>
-            <div class="text-[10px] text-blue-100/80 mt-1">Tidak termasuk 29 Karakter</div>
           </div>
 
           <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-teal-700 text-white shadow-md">
@@ -1606,7 +1607,7 @@
                   </select>
                   <select ${locked ? 'disabled' : ''} data-m1txt-gid="${g.id}" class="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs text-slatebrand-900 outline-none flex-1 min-w-0">
                     ${opts.map(o => {
-                      const isDone = mastered.has(String(o).trim());
+                      const isDone = mastered.has(String(o).trim().toLowerCase());
                       const label = isDone ? `✓ ${o} (Sudah)` : o;
                       return `<option value="${escapeHtml(o)}" ${d.m1_materi === o ? 'selected' : ''}>${escapeHtml(label)}</option>`;
                     }).join('')}
@@ -1619,15 +1620,16 @@
                     class="btn-grade-b px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-bold transition ${d.m1_nilai === 'B' ? 'selected' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">${(g.jenjang === 'Remaja' || g.jenjang === 'Pranikah') ? 'B · Dalami' : 'B · Belum'}</button>
                   <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val=""
                     class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${!d.m1_nilai ? 'bg-slate-600 text-white border-slate-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">− · Tidak diuji</button>
+                  <button type="button" ${locked ? 'disabled' : ''} data-remidi-toggle="${g.id}"
+                    class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${d.remidi_aktif ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">
+                    ${d.remidi_aktif ? 'Remidi: Aktif' : '+ Remidi'}
+                  </button>
                 </div>
               </div>
-              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                <button type="button" ${locked ? 'disabled' : ''} data-remidi-toggle="${g.id}"
-                  class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${d.remidi_aktif ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">
-                  ${d.remidi_aktif ? 'Remidi: Aktif' : '+ Remidi'}
-                </button>
-                ${d.remidi_aktif ? `<input type="text" ${locked ? 'disabled' : ''} data-remidi-txt="${g.id}" value="${escapeHtml(d.remidi_catatan)}" placeholder="Ketik materi remidi riil..." class="flex-1 min-w-[220px] rounded-lg bg-amber-50 border border-amber-300 px-3 py-1.5 text-xs outline-none" />` : ''}
-              </div>
+              ${d.remidi_aktif ? `<div class="pt-2 border-t border-slate-100 flex items-center gap-2">
+                <span class="text-[11px] font-bold text-amber-800 shrink-0">Catatan Remidi:</span>
+                <input type="text" ${locked ? 'disabled' : ''} data-remidi-txt="${g.id}" value="${escapeHtml(d.remidi_catatan)}" placeholder="Ketik materi remidi riil..." class="flex-1 min-w-[200px] rounded-lg bg-amber-50 border border-amber-300 px-3 py-1.5 text-xs outline-none" />
+              </div>` : ''}
             </div>
           `;
         }).join('')}
@@ -1682,7 +1684,10 @@
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-700 text-white">Terpisah dari Materi 2 • ${escapeHtml(targetInfo.label)}</span>
               <h3 class="text-sm font-extrabold text-slatebrand-900 mt-1">29 Karakter Luhur (7 Kelompok Utama)</h3>
-              <p class="text-xs text-teal-800 mt-0.5">Target Bulan Ini: <b>${escapeHtml(targetInfo.isi)}</b></p>
+              <div class="mt-1 inline-flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md bg-white border border-teal-300 text-teal-800">${escapeHtml(targetInfo.subjudul || '')}</span>
+                <span class="text-xs text-teal-900 font-semibold">${escapeHtml(targetInfo.isi)}</span>
+              </div>
             </div>
             <div class="shrink-0">
               <label class="block text-[10px] font-bold uppercase text-teal-900 mb-1">Metode Sesi Ini</label>
@@ -2328,9 +2333,12 @@
       const targetList = getTarget29List();
 
       const blnCards = targetList.map(t => `
-        <div class="rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs">
-          <div class="font-extrabold text-teal-800">${escapeHtml(t.label)}</div>
-          <div class="text-slate-700 mt-0.5">${escapeHtml(t.isi)}</div>
+        <div class="rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs space-y-1">
+          <div class="flex items-center justify-between gap-1 flex-wrap">
+            <span class="font-extrabold text-teal-900">${escapeHtml(t.label)}</span>
+            ${t.subjudul ? `<span class="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-white border border-teal-200 text-teal-700">${escapeHtml(t.subjudul)}</span>` : ''}
+          </div>
+          <div class="text-slate-700 leading-snug">${escapeHtml(t.isi)}</div>
         </div>
       `).join('');
 
