@@ -744,7 +744,7 @@
             hadir_status: 'H',
             m1_kategori: 'BTA',
             m1_materi: opts[0] || 'Sesuai jadwal',
-            m1_nilai: 'A',
+            m1_nilai: 'B',
             remidi_aktif: false,
             remidi_catatan: '',
             m2_checked: false,
@@ -1379,7 +1379,7 @@
       const locked = !!state.locks[datePeriode];
       const myList = state.generus.filter(g => g.kelompok === u.kelompok && (!u.desa || g.desa === u.desa));
       const filtered = state.jenjangFilter === 'ALL' ? myList : myList.filter(g => g.jenjang === state.jenjangFilter);
-      const getD = g => state.draftSession[g.id] || { hadir_status: 'H', m1_kategori: 'BTA', m1_materi: '', m1_nilai: 'A', remidi_aktif: false, remidi_catatan: '', m2_checked: false, k29_checked: false, ekstra_checked: false };
+      const getD = g => state.draftSession[g.id] || { hadir_status: 'H', m1_kategori: 'BTA', m1_materi: '', m1_nilai: 'B', remidi_aktif: false, remidi_catatan: '', m2_checked: false, k29_checked: false, ekstra_checked: false };
 
       const hadirCount = myList.filter(g => getD(g).hadir_status === 'H').length;
       const aCount = myList.filter(g => getD(g).m1_nilai === 'A').length;
