@@ -1528,7 +1528,9 @@
         document.querySelectorAll('[data-remidi-toggle]').forEach(btn => btn.addEventListener('click', () => {
           if (locked) return;
           const gid = btn.dataset.remidiToggle;
-          state.draftSession[gid].remidi_aktif = !state.draftSession[gid].remidi_aktif;
+          const next = !state.draftSession[gid].remidi_aktif;
+          state.draftSession[gid].remidi_aktif = next;
+          if (next) state.draftSession[gid].m1_nilai = '';
           renderView();
         }));
         document.querySelectorAll('[data-remidi-txt]').forEach(inp => inp.addEventListener('input', () => {
@@ -1662,12 +1664,12 @@
                   </select>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val="A"
-                    class="btn-grade-a px-3 py-1.5 rounded-lg border border-teal-200 text-xs font-bold transition ${d.m1_nilai === 'A' ? 'selected' : 'bg-teal-50 text-teal-800 hover:bg-teal-100'}">${(g.jenjang === 'Remaja' || g.jenjang === 'Pranikah') ? 'A · Tuntas' : 'A · Naik'}</button>
-                  <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val="B"
-                    class="btn-grade-b px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-bold transition ${d.m1_nilai === 'B' ? 'selected' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">${(g.jenjang === 'Remaja' || g.jenjang === 'Pranikah') ? 'B · Dalami' : 'B · Belum'}</button>
-                  <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val=""
-                    class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${!d.m1_nilai ? 'bg-slate-600 text-white border-slate-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">− · Tidak diuji</button>
+                  <button type="button" ${locked || d.remidi_aktif ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val="A"
+                    class="btn-grade-a px-3 py-1.5 rounded-lg border border-teal-200 text-xs font-bold transition ${d.remidi_aktif ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200' : (d.m1_nilai === 'A' ? 'selected' : 'bg-teal-50 text-teal-800 hover:bg-teal-100')}">${(g.jenjang === 'Remaja' || g.jenjang === 'Pranikah') ? 'A · Tuntas' : 'A · Naik'}</button>
+                  <button type="button" ${locked || d.remidi_aktif ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val="B"
+                    class="btn-grade-b px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-bold transition ${d.remidi_aktif ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200' : (d.m1_nilai === 'B' ? 'selected' : 'bg-amber-50 text-amber-800 hover:bg-amber-100')}">${(g.jenjang === 'Remaja' || g.jenjang === 'Pranikah') ? 'B · Dalami' : 'B · Belum'}</button>
+                  <button type="button" ${locked || d.remidi_aktif ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val=""
+                    class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${d.remidi_aktif ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200' : (!d.m1_nilai ? 'bg-slate-600 text-white border-slate-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200')}">− · Tidak diuji</button>
                   <button type="button" ${locked ? 'disabled' : ''} data-remidi-toggle="${g.id}"
                     class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${d.remidi_aktif ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">
                     ${d.remidi_aktif ? 'Remidi: Aktif' : '+ Remidi'}
@@ -1700,16 +1702,16 @@
       const m2Opts = MATERI2_PILIHAN_MAP[state.m2BulkCat] || [];
       return `
         <div class="card p-5 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 ${state.m2RemidiAktif ? 'opacity-50' : ''}">
             <div>
               <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kelompok Materi 2 (Umum)</label>
-              <select id="m2-bulk-cat" ${locked ? 'disabled' : ''} class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900">
+              <select id="m2-bulk-cat" ${locked || state.m2RemidiAktif ? 'disabled' : ''} class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900 ${state.m2RemidiAktif ? 'cursor-not-allowed' : ''}">
                 ${MATERI2_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${state.m2BulkCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Pilihan Materi (Otomatis)</label>
-              <select id="m2-bulk-preset" ${locked ? 'disabled' : ''} class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900 outline-none focus:ring-2 focus:ring-teal-400">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Pilihan Materi (Otomatis) ${state.m2RemidiAktif ? '<span class="text-amber-700 font-normal">(dinonaktifkan saat Remidi)</span>' : ''}</label>
+              <select id="m2-bulk-preset" ${locked || state.m2RemidiAktif ? 'disabled' : ''} class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900 outline-none focus:ring-2 focus:ring-teal-400 ${state.m2RemidiAktif ? 'cursor-not-allowed bg-slate-100' : ''}">
                 <option value="">— Pilih materi —</option>
                 ${m2Opts.map(o => `<option value="${escapeHtml(o)}" ${state.m2BulkTopic === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
               </select>
