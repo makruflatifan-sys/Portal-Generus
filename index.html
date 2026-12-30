@@ -662,6 +662,30 @@
           jk: g.jk || 'L',
           aktif: g.aktif !== false
         }));
+
+        // FALLBACK: Jika RPC get_portal_data belum mengembalikan data generus_2027
+        if (state.generus.length === 0) {
+          try {
+            const { data: gTbl, error: gErr } = await sb
+              .from('generus_2027')
+              .select('*')
+              .order('nama', { ascending: true });
+            if (!gErr && Array.isArray(gTbl) && gTbl.length > 0) {
+              state.generus = gTbl.map(g => ({
+                id: g.id,
+                desa: g.desa_nama || g.desa || '',
+                kelompok: g.kelompok_nama || g.kelompok || '',
+                nama: g.nama || '',
+                jenjang: g.jenjang || KELAS_TO_JENJANG[g.kelas] || 'Caberawit',
+                kelas: g.kelas || 'SD 1',
+                jk: g.jk || 'L',
+                aktif: g.aktif !== false
+              }));
+            }
+          } catch (e) {
+            console.warn('Fallback generus_2027 gagal:', e);
+          }
+        }
         state.sesi = data?.sesi || data?.sesi_harian || data?.sesi_harian_2027 || [];
         state.notes = (data?.catatan || data?.catatan_guru || data?.catatan_guru_2027 || []).map(c => ({
           id: c.id,
@@ -1136,8 +1160,8 @@
       main.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-extrabold text-slatebrand-900">Ringkasan Evaluasi — ${escapeHtml(scopeLabel)}</h2>
-            <p class="text-xs text-slatebrand-600 mt-0.5">Periode ${escapeHtml(state.period)} · Materi 2 terpisah dari 29 Karakter & Olahraga/Seni</p>
+            <h2 class="text-lg font-extrabold text-slatebrand-900">Ringkasan Evaluasi</h2>
+            <p class="text-xs text-slatebrand-600 mt-0.5">Periode ${escapeHtml(state.period)}</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             ${u.role === 'PPG' ? `
@@ -1155,13 +1179,12 @@
 
         ${state.generus.length === 0 ? emptyGenerusNotice() : ''}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-slatebrand-900 text-white shadow-md">
             <div class="h-11 w-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="users" class="h-5 w-5"></i></div>
             <div>
               <div class="text-[11px] font-semibold text-slatebrand-100 uppercase tracking-wide">Total Generus</div>
               <div class="text-2xl font-extrabold text-white">${m.count.toLocaleString('id-ID')}</div>
-              <div class="text-[10px] text-slatebrand-100/80">Caberawit: ${scoped.filter(g => g.jenjang === 'Caberawit').length}</div>
             </div>
           </div>
 
@@ -1177,12 +1200,11 @@
           <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-blue-700 text-white shadow-md">
             <div class="h-11 w-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="book-open" class="h-5 w-5"></i></div>
             <div class="min-w-0">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Materi (1 & 2 Umum)</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Materi (1 & 2)</div>
               <div class="flex items-baseline gap-2 mt-0.5 flex-wrap">
                 <div class="text-2xl font-extrabold">${m.rekapTotalPct}%</div>
                 <div class="text-[10px] text-blue-100">M1: <b>${m.m1PctA}%</b> · M2: <b>${m.m2Pct}%</b></div>
               </div>
-              <div class="text-[10px] text-blue-100/80 mt-0.5">Tidak termasuk 29 Karakter</div>
             </div>
           </div>
 
@@ -1191,7 +1213,14 @@
             <div>
               <div class="text-[11px] font-semibold text-teal-100 uppercase tracking-wide">29 Karakter Luhur</div>
               <div class="text-2xl font-extrabold text-white">${m.k29Pct}%</div>
-              <div class="text-[10px] text-teal-100">Ekstra: ${m.ekstraPct}%</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-amber-600 text-white shadow-md">
+            <div class="h-11 w-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="trophy" class="h-5 w-5"></i></div>
+            <div>
+              <div class="text-[11px] font-semibold text-amber-100 uppercase tracking-wide">Ekstra & Seni</div>
+              <div class="text-2xl font-extrabold text-white">${m.ekstraPct}%</div>
             </div>
           </div>
         </div>
