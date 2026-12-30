@@ -324,6 +324,23 @@
     const KELAS_TO_JENJANG = {};
     Object.entries(KELAS_BY_JENJANG).forEach(([j, list]) => list.forEach(k => KELAS_TO_JENJANG[k] = j));
 
+    // Kategori Materi 1 Adaptif per Jenjang
+    const MATERI1_CATS_MUDA = ['BTA', "Hafalan Al-Qur'an", "Hafalan Do'a & Dalil"];
+    const MATERI1_CATS_DEWASA = ["Kajian Makna Al-Qur'an / Al-Hadits", 'Keilmuan & Kefahaman', 'Pendalaman / Setoran'];
+    function getMasteredMateriSet(gid) {
+      const set = new Set();
+      state.sesi.forEach(s => {
+        if (String(s.generus_id) === String(gid) && s.m1_nilai === 'A' && s.m1_materi) {
+          set.add(String(s.m1_materi).trim());
+        }
+      });
+      return set;
+    }
+
+    function getMateri1CategoriesForJenjang(jenjang) {
+      return (jenjang === 'Remaja' || jenjang === 'Pranikah') ? MATERI1_CATS_DEWASA : MATERI1_CATS_MUDA;
+    }
+
     // Kelompok Materi 2 Umum (TIDAK termasuk 29 Karakter)
     const MATERI2_CATEGORIES = [
       'Tajwid',
@@ -756,6 +773,8 @@
       let m2Done = 0, m2Total = 0;
       let k29Done = 0, k29Total = 0;
       let ekstraDone = 0, ekstraTotal = 0;
+      const m1Breakdown = {};
+      [...MATERI1_CATS_MUDA, ...MATERI1_CATS_DEWASA].forEach(c => m1Breakdown[c] = { a: 0, total: 0 });
       const m2Breakdown = {};
       MATERI2_CATEGORIES.forEach(c => m2Breakdown[c] = { done: 0, total: 0 });
 
@@ -765,8 +784,14 @@
         if (!periodeMatch(p, period)) return;
         attTotal += 1;
         if (s.hadir_status === 'H' || s.hadir === true) attH += 1;
-        if (s.m1_nilai === 'A') m1A += 1;
-        else if (s.m1_nilai === 'B') m1B += 1;
+        if (s.m1_nilai === 'A' || s.m1_nilai === 'B') {
+          if (s.m1_nilai === 'A') m1A += 1;
+          else m1B += 1;
+          const m1c = s.m1_kategori || 'BTA';
+          if (!m1Breakdown[m1c]) m1Breakdown[m1c] = { a: 0, total: 0 };
+          m1Breakdown[m1c].total += 1;
+          if (s.m1_nilai === 'A') m1Breakdown[m1c].a += 1;
+        }
 
         // Materi 2 Umum (TIDAK termasuk 29 Karakter)
         const cat = s.m2_kategori || '';
@@ -808,7 +833,7 @@
       return {
         count: list.length,
         attH, attTotal, attPct,
-        m1A, m1B, m1Total: m1A + m1B, m1PctA,
+        m1A, m1B, m1Total: m1A + m1B, m1PctA, m1Breakdown,
         m2Done, m2Total, m2Pct, m2Breakdown,
         k29Done, k29Total, k29Pct,
         ekstraDone, ekstraTotal, ekstraPct,
@@ -822,22 +847,35 @@
     function openRaporModal(gid) {
       const g = state.generus.find(x => String(x.id) === String(gid));
       if (!g) return;
+      const windowOpen = isRaporWindowOpen();
+      if (!windowOpen) {
+        showToast('Kartu Laporan hanya dapat diakses pada akhir semester (Des/Jan & Jul/Agt).', 'warn');
+        return;
+      }
       const gm = getMetricsForList([g]);
       const guru = getGuruName(g.desa, g.kelompok, g.jenjang) || 'Guru Kel. ' + g.kelompok;
       const periodLabel = document.getElementById('period-select').selectedOptions[0].text;
-      const windowOpen = isRaporWindowOpen();
 
-      // Konversi persentase ke skor nilai bulat (0–100)
       const valAtt = Math.round(gm.attPct);
       const valM1 = Math.round(gm.m1PctA);
       const valM2 = Math.round(gm.m2Pct);
       const valK29 = Math.round(gm.k29Pct);
       const valEkstra = Math.round(gm.ekstraPct);
 
+      const m1Cats = getMateri1CategoriesForJenjang(g.jenjang);
+      const m1Rows = m1Cats.map(c => {
+        const b = gm.m1Breakdown?.[c] || { a: 0, total: 0 };
+        const skor = b.total > 0 ? Math.round((b.a / b.total) * 100) : '-';
+        return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-b-0 text-xs">
+          <span class="text-slate-700">${escapeHtml(c)}</span>
+          <span class="font-bold text-teal-800">${skor}</span>
+        </div>`;
+      }).join('');
+
       const m2Rows = MATERI2_CATEGORIES.map(c => {
         const b = gm.m2Breakdown[c] || { done: 0, total: 0 };
         const skor = b.total > 0 ? Math.round((b.done / b.total) * 100) : '-';
-        return `<div class="flex items-center justify-between py-1 border-b border-slate-100 text-[11px]">
+        return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-b-0 text-xs">
           <span class="text-slate-700">${escapeHtml(c)}</span>
           <span class="font-bold text-slatebrand-900">${skor}</span>
         </div>`;
@@ -850,44 +888,35 @@
           <div class="text-[11px] text-slatebrand-100/80 mt-0.5">${escapeHtml(periodLabel)}</div>
         </div>
         <div class="p-5 space-y-3.5">
-          ${!windowOpen ? `<div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[10px] font-semibold text-amber-800 text-center">
-            Mode Pratinjau — Rapor resmi diterbitkan akhir Desember/awal Januari (Ganjil) & akhir Juli/awal Agustus (Genap).
-          </div>` : ''}
-
           <div class="text-center border-b border-slate-100 pb-3">
             <div class="text-base font-extrabold text-slatebrand-900 leading-tight">${escapeHtml(g.nama)}</div>
             <div class="text-[11px] font-semibold text-slatebrand-600 mt-1">${escapeHtml(g.jenjang)} · ${escapeHtml(g.kelas)} &nbsp;|&nbsp; Kel. ${escapeHtml(g.kelompok)}</div>
             <div class="text-[10px] text-slate-400 mt-0.5">Desa ${escapeHtml(g.desa)}</div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 text-center">
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
-              <div class="text-[10px] font-semibold text-emerald-800">Nilai Kehadiran</div>
-              <div class="text-xl font-extrabold text-emerald-700 mt-0.5">${valAtt}</div>
-            </div>
-            <div class="rounded-xl border border-teal-200 bg-teal-50/70 p-2.5">
-              <div class="text-[10px] font-semibold text-teal-800">Nilai Materi 1</div>
-              <div class="text-xl font-extrabold text-teal-700 mt-0.5">${valM1}</div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-slatebrand-50 px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-slatebrand-900">Ringkasan Nilai Utama</div>
+            <div class="px-3.5 py-1 divide-y divide-slate-100 text-xs">
+              <div class="flex items-center justify-between py-2"><span class="font-semibold text-slate-700">Nilai Kehadiran</span><span class="font-extrabold text-emerald-700">${valAtt}</span></div>
+              <div class="flex items-center justify-between py-2"><span class="font-semibold text-slate-700">Nilai 29 Karakter Luhur</span><span class="font-extrabold text-teal-800">${valK29}</span></div>
+              <div class="flex items-center justify-between py-2"><span class="font-semibold text-slate-700">Nilai Ekstra (Olahraga & Seni)</span><span class="font-extrabold text-amber-700">${valEkstra}</span></div>
             </div>
           </div>
 
-          <div class="rounded-xl border border-slate-200 p-3">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-bold uppercase text-slatebrand-900">Rincian Nilai Kelompok Materi 2</span>
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-teal-50 px-3.5 py-2 flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-900">Rincian Nilai Kelompok Materi 1</span>
+              <span class="text-xs font-extrabold text-teal-700">${valM1}</span>
+            </div>
+            <div class="px-3.5 py-1">${m1Rows}</div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-blue-50 px-3.5 py-2 flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-900">Rincian Nilai Kelompok Materi 2</span>
               <span class="text-xs font-extrabold text-blue-700">${valM2}</span>
             </div>
-            ${m2Rows}
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 text-center">
-            <div class="rounded-xl border border-teal-200 bg-teal-50/50 p-2.5">
-              <div class="text-[10px] font-semibold text-teal-900">Nilai 29 Karakter</div>
-              <div class="text-lg font-extrabold text-teal-800 mt-0.5">${valK29}</div>
-            </div>
-            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5">
-              <div class="text-[10px] font-semibold text-amber-900">Ekstra (Olahraga & Seni)</div>
-              <div class="text-lg font-extrabold text-amber-800 mt-0.5">${valEkstra}</div>
-            </div>
+            <div class="px-3.5 py-1">${m2Rows}</div>
           </div>
 
           <div class="border-t border-slate-100 pt-3 flex items-center justify-between text-[11px]">
@@ -1110,39 +1139,39 @@
         ${state.generus.length === 0 ? emptyGenerusNotice() : ''}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="card p-4 flex items-center gap-3.5">
-            <div class="h-11 w-11 rounded-2xl bg-slatebrand-900 text-white flex items-center justify-center shrink-0"><i data-lucide="users" class="h-5 w-5"></i></div>
+          <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-slatebrand-900 text-white shadow-md">
+            <div class="h-11 w-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="users" class="h-5 w-5"></i></div>
             <div>
-              <div class="text-[11px] font-semibold text-slatebrand-600 uppercase tracking-wide">Total Generus</div>
-              <div class="text-2xl font-extrabold text-slatebrand-900">${m.count.toLocaleString('id-ID')}</div>
-              <div class="text-[10px] text-slate-500">Caberawit: ${scoped.filter(g => g.jenjang === 'Caberawit').length}</div>
+              <div class="text-[11px] font-semibold text-slatebrand-100 uppercase tracking-wide">Total Generus</div>
+              <div class="text-2xl font-extrabold text-white">${m.count.toLocaleString('id-ID')}</div>
+              <div class="text-[10px] text-slatebrand-100/80">Caberawit: ${scoped.filter(g => g.jenjang === 'Caberawit').length}</div>
             </div>
           </div>
 
-          <div class="card p-4 flex items-center gap-3.5">
-            <div class="h-11 w-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="user-check" class="h-5 w-5"></i></div>
+          <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-emerald-600 text-white shadow-md">
+            <div class="h-11 w-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="user-check" class="h-5 w-5"></i></div>
             <div>
-              <div class="text-[11px] font-semibold text-slatebrand-600 uppercase tracking-wide">Kehadiran</div>
-              <div class="text-2xl font-extrabold text-emerald-700">${m.attPct}%</div>
-              <div class="text-[10px] text-slate-500">${m.attH}/${m.attTotal} hadir</div>
+              <div class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wide">Kehadiran</div>
+              <div class="text-2xl font-extrabold text-white">${m.attPct}%</div>
+              <div class="text-[10px] text-emerald-100">${m.attH}/${m.attTotal} hadir</div>
             </div>
           </div>
 
-          <div class="card p-4 bg-gradient-to-br from-slatebrand-900 to-slatebrand-800 text-white border-none">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Materi (1 & 2 Umum)</div>
+          <div class="rounded-2xl p-4 bg-blue-700 text-white shadow-md">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Materi (1 & 2 Umum)</div>
             <div class="flex items-baseline gap-2 mt-0.5">
               <div class="text-2xl font-extrabold">${m.rekapTotalPct}%</div>
-              <div class="text-[10px] text-slatebrand-100/90">M1: <b>${m.m1PctA}%</b> · M2: <b>${m.m2Pct}%</b></div>
+              <div class="text-[10px] text-blue-100">M1: <b>${m.m1PctA}%</b> · M2: <b>${m.m2Pct}%</b></div>
             </div>
-            <div class="text-[10px] text-teal-100/80 mt-1">Tidak termasuk 29 Karakter</div>
+            <div class="text-[10px] text-blue-100/80 mt-1">Tidak termasuk 29 Karakter</div>
           </div>
 
-          <div class="card p-4 flex items-center gap-3.5 border-teal-200 bg-teal-50/50">
-            <div class="h-11 w-11 rounded-2xl bg-teal-700 text-white flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="h-5 w-5"></i></div>
+          <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-teal-700 text-white shadow-md">
+            <div class="h-11 w-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="h-5 w-5"></i></div>
             <div>
-              <div class="text-[11px] font-semibold text-teal-800 uppercase tracking-wide">29 Karakter Luhur</div>
-              <div class="text-2xl font-extrabold text-teal-800">${m.k29Pct}%</div>
-              <div class="text-[10px] text-teal-700">Ekstra: ${m.ekstraPct}%</div>
+              <div class="text-[11px] font-semibold text-teal-100 uppercase tracking-wide">29 Karakter Luhur</div>
+              <div class="text-2xl font-extrabold text-white">${m.k29Pct}%</div>
+              <div class="text-[10px] text-teal-100">Ekstra: ${m.ekstraPct}%</div>
             </div>
           </div>
         </div>
@@ -1460,7 +1489,9 @@
         }));
         document.querySelectorAll('[data-grade-gid]').forEach(btn => btn.addEventListener('click', () => {
           if (locked) return;
-          state.draftSession[btn.dataset.gradeGid].m1_nilai = btn.dataset.gradeVal;
+          const gid = btn.dataset.gradeGid;
+          const val = btn.dataset.gradeVal;
+          state.draftSession[gid].m1_nilai = (state.draftSession[gid].m1_nilai === val) ? '' : val;
           renderView();
         }));
         document.querySelectorAll('[data-m1cat-gid]').forEach(sel => sel.addEventListener('change', () => {
@@ -1474,8 +1505,10 @@
         document.querySelectorAll('[data-m1txt-gid]').forEach(sel => sel.addEventListener('change', () => {
           state.draftSession[sel.dataset.m1txtGid].m1_materi = sel.value;
         }));
-        document.querySelectorAll('[data-remidi-chk]').forEach(chk => chk.addEventListener('change', () => {
-          state.draftSession[chk.dataset.remidiChk].remidi_aktif = chk.checked;
+        document.querySelectorAll('[data-remidi-toggle]').forEach(btn => btn.addEventListener('click', () => {
+          if (locked) return;
+          const gid = btn.dataset.remidiToggle;
+          state.draftSession[gid].remidi_aktif = !state.draftSession[gid].remidi_aktif;
           renderView();
         }));
         document.querySelectorAll('[data-remidi-txt]').forEach(inp => inp.addEventListener('input', () => {
@@ -1547,6 +1580,7 @@
         ${list.map(g => {
           const d = state.draftSession[g.id];
           const opts = getKurikulumOptionsForKelas(g.kelas, d.m1_kategori);
+          const mastered = getMasteredMateriSet(g.id);
           return `
             <div class="card p-3.5 sm:p-4 space-y-2.5">
               <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
@@ -1567,28 +1601,32 @@
                   `).join('')}
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2 flex-1 min-w-0">
-                  <select ${locked ? 'disabled' : ''} data-m1cat-gid="${g.id}" class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slatebrand-900 outline-none sm:w-40">
-                    <option value="BTA" ${d.m1_kategori === 'BTA' ? 'selected' : ''}>BTA</option>
-                    <option value="Hafalan Al-Qur'an" ${d.m1_kategori === "Hafalan Al-Qur'an" ? 'selected' : ''}>Hafalan Al-Qur'an</option>
-                    <option value="Hafalan Do'a & Dalil" ${d.m1_kategori === "Hafalan Do'a & Dalil" ? 'selected' : ''}>Hafalan Do'a & Dalil</option>
+                  <select ${locked ? 'disabled' : ''} data-m1cat-gid="${g.id}" class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slatebrand-900 outline-none sm:w-48">
+                    ${getMateri1CategoriesForJenjang(g.jenjang).map(c => `<option value="${escapeHtml(c)}" ${d.m1_kategori === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
                   </select>
                   <select ${locked ? 'disabled' : ''} data-m1txt-gid="${g.id}" class="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs text-slatebrand-900 outline-none flex-1 min-w-0">
-                    ${opts.map(o => `<option value="${escapeHtml(o)}" ${d.m1_materi === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+                    ${opts.map(o => {
+                      const isDone = mastered.has(String(o).trim());
+                      const label = isDone ? `✓ ${o} (Sudah)` : o;
+                      return `<option value="${escapeHtml(o)}" ${d.m1_materi === o ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+                    }).join('')}
                   </select>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                   <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val="A"
-                    class="btn-grade-a px-3 py-1.5 rounded-lg border border-teal-200 text-xs font-bold transition ${d.m1_nilai === 'A' ? 'selected' : 'bg-teal-50 text-teal-800 hover:bg-teal-100'}">A · Naik</button>
+                    class="btn-grade-a px-3 py-1.5 rounded-lg border border-teal-200 text-xs font-bold transition ${d.m1_nilai === 'A' ? 'selected' : 'bg-teal-50 text-teal-800 hover:bg-teal-100'}">${(g.jenjang === 'Remaja' || g.jenjang === 'Pranikah') ? 'A · Tuntas' : 'A · Naik'}</button>
                   <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val="B"
-                    class="btn-grade-b px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-bold transition ${d.m1_nilai === 'B' ? 'selected' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">B · Belum</button>
+                    class="btn-grade-b px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-bold transition ${d.m1_nilai === 'B' ? 'selected' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">${(g.jenjang === 'Remaja' || g.jenjang === 'Pranikah') ? 'B · Dalami' : 'B · Belum'}</button>
+                  <button type="button" ${locked ? 'disabled' : ''} data-grade-gid="${g.id}" data-grade-val=""
+                    class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${!d.m1_nilai ? 'bg-slate-600 text-white border-slate-600 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">− · Tidak diuji</button>
                 </div>
               </div>
               <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 cursor-pointer">
-                  <input type="checkbox" ${locked ? 'disabled' : ''} data-remidi-chk="${g.id}" ${d.remidi_aktif ? 'checked' : ''} class="rounded accent-amber-600" />
-                  <span>Remidi Manual (jika tertinggal)</span>
-                </label>
-                ${d.remidi_aktif ? `<input type="text" ${locked ? 'disabled' : ''} data-remidi-txt="${g.id}" value="${escapeHtml(d.remidi_catatan)}" placeholder="Ketik materi remidi riil..." class="flex-1 min-w-[220px] rounded-lg bg-amber-50 border border-amber-300 px-3 py-1 text-xs outline-none" />` : ''}
+                <button type="button" ${locked ? 'disabled' : ''} data-remidi-toggle="${g.id}"
+                  class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${d.remidi_aktif ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">
+                  ${d.remidi_aktif ? 'Remidi: Aktif' : '+ Remidi'}
+                </button>
+                ${d.remidi_aktif ? `<input type="text" ${locked ? 'disabled' : ''} data-remidi-txt="${g.id}" value="${escapeHtml(d.remidi_catatan)}" placeholder="Ketik materi remidi riil..." class="flex-1 min-w-[220px] rounded-lg bg-amber-50 border border-amber-300 px-3 py-1.5 text-xs outline-none" />` : ''}
               </div>
             </div>
           `;
@@ -1782,9 +1820,15 @@
                       <td class="px-3 py-2.5 text-center font-bold text-teal-800">${gm.k29Pct}%</td>
                       <td class="px-3 py-2.5 text-center font-bold text-amber-700">${gm.ekstraPct}%</td>
                       <td class="px-3 py-2.5 text-center">
-                        <button type="button" data-open-rapor="${g.id}" class="inline-flex items-center gap-1 rounded-lg bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-2.5 py-1 text-[10px] font-bold">
-                          <i data-lucide="file-text" class="h-3 w-3"></i> Kartu
-                        </button>
+                        ${isRaporWindowOpen() ? `
+                          <button type="button" data-open-rapor="${g.id}" class="inline-flex items-center gap-1 rounded-lg bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-2.5 py-1 text-[10px] font-bold">
+                            <i data-lucide="file-text" class="h-3 w-3"></i> Kartu
+                          </button>
+                        ` : `
+                          <span title="Hanya dibuka akhir semester (Des/Jan & Jul/Agt)" class="inline-flex items-center gap-1 rounded-lg bg-slate-100 text-slate-400 px-2.5 py-1 text-[10px] font-bold cursor-not-allowed">
+                            <i data-lucide="lock" class="h-3 w-3"></i> Akhir Smt
+                          </span>
+                        `}
                       </td>
                     </tr>`;
                   }).join('')}
@@ -1936,6 +1980,10 @@
             <p class="text-xs text-slatebrand-600"><b>Edit Nama/Kelas langsung tersimpan</b> tanpa approval. <b>Tambah & Nonaktifkan</b> perlu approval Bid. Kurikulum Wontim One.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
+            <select id="gen-jenjang-filter" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-2 text-xs font-semibold text-slatebrand-900 shadow-sm outline-none">
+              <option value="ALL">Semua Jenjang</option>
+              ${JENJANG_LIST.map(j => `<option value="${j}" ${state.jenjangFilter === j ? 'selected' : ''}>${j}</option>`).join('')}
+            </select>
             <button onclick="openPengajuanModal('TAMBAH')" class="rounded-xl bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5">
               <i data-lucide="user-plus" class="h-4 w-4"></i> Tambah Generus
             </button>
@@ -1977,6 +2025,10 @@
           </div>
         </div>
       `;
+      document.getElementById('gen-jenjang-filter')?.addEventListener('change', e => {
+        state.jenjangFilter = e.target.value;
+        renderView();
+      });
     }
 
     function openEditDirectModal() {
@@ -2156,31 +2208,30 @@
         </div>
 
         <form id="note-form" class="card p-5 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tujuan Catatan</label>
-              <select id="note-tujuan" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold">
-                <option value="Wontim One & Desa">Bid. Kurikulum Wontim One & Desa</option>
-                <option value="Desa">Pengurus Desa Saja</option>
-                <option value="Wontim One">Bid. Kurikulum Wontim One Saja</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Sarpras dan Pendanaan</label>
-              <select id="note-sarpras" onchange="document.getElementById('note-sarpras-detail-wrap').classList.toggle('hidden', this.value !== 'Kurang')" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold">
-                <option value="Mencukupi">Mencukupi</option>
-                <option value="Kurang">Kurang</option>
-              </select>
-            </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tujuan Catatan Umum</label>
+            <select id="note-tujuan" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold">
+              <option value="Wontim One & Desa">Bid. Kurikulum Wontim One & Desa</option>
+              <option value="Desa">Pengurus Desa Saja</option>
+              <option value="Wontim One">Bid. Kurikulum Wontim One Saja</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Catatan Umum Kegiatan (sesuai tujuan di atas)</label>
+            <input id="note-isi" type="text" placeholder="Tulis laporan umum kegiatan kelompok..." class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Sarpras dan Pendanaan (Diterima Kurikulum & Desa)</label>
+            <select id="note-sarpras" onchange="document.getElementById('note-sarpras-detail-wrap').classList.toggle('hidden', this.value !== 'Kurang')" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold">
+              <option value="Mencukupi">Mencukupi</option>
+              <option value="Kurang">Kurang</option>
+            </select>
           </div>
           <div id="note-sarpras-detail-wrap" class="hidden">
             <label class="block text-[11px] font-bold uppercase text-rose-700 mb-1">Rincian Kekurangan Sarpras / Pendanaan</label>
             <input id="note-sarpras-detail" type="text" placeholder="Tuliskan kekurangan sarana prasarana atau pendanaan..." class="w-full rounded-xl bg-rose-50 border border-rose-300 px-3 py-2 text-xs outline-none" />
           </div>
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Catatan Umum Kegiatan</label>
-            <input id="note-isi" type="text" placeholder="Tulis laporan umum kegiatan kelompok..." class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-400" />
-          </div>
+
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Bimbingan dan Konseling (Opsional)</label>
             <input id="note-bk" type="text" placeholder="Catat permasalahan kelompok jika ada (boleh dikosongkan)..." class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-400" />
@@ -2191,7 +2242,16 @@
         </form>
 
         <div class="space-y-2.5">
-          ${state.notes.length ? state.notes.map(n => `
+          ${(() => {
+            const visibleNotes = state.notes.filter(n => {
+              if (u.role === 'KELOMPOK') return true;
+              const hasSarprasOrBk = (n.sarpras_status === 'Kurang' || (n.sarpras_detail && n.sarpras_detail.trim() !== '') || (n.bk_catatan && n.bk_catatan.trim() !== ''));
+              if (hasSarprasOrBk) return true;
+              if (u.role === 'DESA') return n.tujuan !== 'Wontim One';
+              if (u.role === 'PPG') return n.tujuan !== 'Desa';
+              return true;
+            });
+            return visibleNotes.length ? visibleNotes.map(n => `
             <div class="card p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="space-y-1.5 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -2210,7 +2270,8 @@
                 <button data-mark-read="${n.id}" class="shrink-0 rounded-lg bg-slatebrand-50 hover:bg-slatebrand-100 text-slatebrand-900 px-2.5 py-1.5 text-[11px] font-bold">Tandai Dibaca</button>
               ` : ''}
             </div>
-          `).join('') : `<div class="card p-8 text-center text-xs text-slate-500">Belum ada catatan.</div>`}
+          `).join('') : `<div class="card p-8 text-center text-xs text-slate-500">Belum ada catatan untuk peran Anda.</div>`;
+          })()}
         </div>
       `;
 
