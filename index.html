@@ -1655,7 +1655,7 @@
                   <select ${locked ? 'disabled' : ''} data-m1cat-gid="${g.id}" class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slatebrand-900 outline-none sm:w-48">
                     ${getMateri1CategoriesForJenjang(g.jenjang).map(c => `<option value="${escapeHtml(c)}" ${d.m1_kategori === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
                   </select>
-                  <select ${locked ? 'disabled' : ''} data-m1txt-gid="${g.id}" class="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs text-slatebrand-900 outline-none flex-1 min-w-0">
+                  <select ${locked || d.remidi_aktif ? 'disabled' : ''} data-m1txt-gid="${g.id}" class="rounded-lg border px-2.5 py-1.5 text-xs outline-none flex-1 min-w-0 ${d.remidi_aktif ? 'opacity-50 cursor-not-allowed bg-slate-100 border-slate-200 text-slate-400' : 'bg-white border-slate-200 text-slatebrand-900'}">
                     ${opts.map(o => {
                       const isDone = mastered.has(String(o).trim().toLowerCase());
                       const label = isDone ? `✓ ${o} (Sudah)` : o;
@@ -1702,16 +1702,16 @@
       const m2Opts = MATERI2_PILIHAN_MAP[state.m2BulkCat] || [];
       return `
         <div class="card p-5 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 ${state.m2RemidiAktif ? 'opacity-50' : ''}">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kelompok Materi 2 (Umum)</label>
-              <select id="m2-bulk-cat" ${locked || state.m2RemidiAktif ? 'disabled' : ''} class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900 ${state.m2RemidiAktif ? 'cursor-not-allowed' : ''}">
+              <select id="m2-bulk-cat" ${locked ? 'disabled' : ''} class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900">
                 ${MATERI2_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${state.m2BulkCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
               </select>
             </div>
-            <div>
+            <div class="${state.m2RemidiAktif ? 'opacity-50' : ''}">
               <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Pilihan Materi (Otomatis) ${state.m2RemidiAktif ? '<span class="text-amber-700 font-normal">(dinonaktifkan saat Remidi)</span>' : ''}</label>
-              <select id="m2-bulk-preset" ${locked || state.m2RemidiAktif ? 'disabled' : ''} class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900 outline-none focus:ring-2 focus:ring-teal-400 ${state.m2RemidiAktif ? 'cursor-not-allowed bg-slate-100' : ''}">
+              <select id="m2-bulk-preset" ${locked || state.m2RemidiAktif ? 'disabled' : ''} class="w-full rounded-xl border px-3 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-teal-400 ${state.m2RemidiAktif ? 'cursor-not-allowed bg-slate-100 border-slate-200 text-slate-400' : 'bg-white border-slate-200 text-slatebrand-900'}">
                 <option value="">— Pilih materi —</option>
                 ${m2Opts.map(o => `<option value="${escapeHtml(o)}" ${state.m2BulkTopic === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
               </select>
