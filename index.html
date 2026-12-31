@@ -120,17 +120,20 @@
         </div>
 
         <div class="text-center mb-6">
-          <div class="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EDF2F7] text-slatebrand-900 shadow-md">
-            <i data-lucide="graduation-cap" class="h-8 w-8"></i>
+          <div class="mx-auto mb-3.5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#070B14] shadow-md border border-white/10 p-2.5">
+            <svg viewBox="0 0 100 100" class="h-full w-full" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
+              <circle cx="50" cy="50" r="41" />
+              <line x1="21" y1="79" x2="62" y2="11" />
+              <line x1="21" y1="79" x2="80" y2="23" />
+              <line x1="21" y1="79" x2="89" y2="39" />
+            </svg>
           </div>
           <h1 class="text-2xl font-extrabold tracking-tight text-white">PORTAL GENERUS</h1>
-          <p class="text-sm font-semibold text-teal-200 mt-0.5">Wontim One</p>
-          <p class="text-xs text-slatebrand-100/80 mt-1">Sistem Evaluasi dan Pemantauan Generus Wonogiri Timur 1</p>
+          <p class="text-xs text-slatebrand-100/80 mt-1">Sistem Evaluasi dan Pemantauan Generus</p>
         </div>
 
         <form id="login-form" class="space-y-4">
           <div>
-            <label for="pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slatebrand-100/80 mb-1.5 text-center">Masukkan PIN 6 Angka Unik</label>
             <input
               id="pin-input"
               type="password"
@@ -140,13 +143,9 @@
               placeholder="••••••"
               class="pin-dot w-full rounded-2xl bg-[#EDF2F7] text-slatebrand-900 text-center text-2xl font-extrabold py-3.5 px-4 outline-none ring-2 ring-transparent focus:ring-teal-300 transition placeholder:text-slate-400"
             />
+            <p id="login-status" class="text-xs text-teal-200 mt-2 text-center hidden">Memverifikasi...</p>
             <p id="login-error" class="text-xs text-rose-300 mt-2 text-center hidden"></p>
           </div>
-
-          <button id="login-submit-btn" type="submit" class="w-full rounded-2xl bg-teal-500 hover:bg-teal-400 disabled:opacity-60 text-slatebrand-950 font-bold py-3.5 text-sm transition shadow-lg flex items-center justify-center gap-2">
-            <i data-lucide="log-in" class="h-4 w-4"></i>
-            <span id="login-btn-text">Masuk ke Portal</span>
-          </button>
         </form>
 
         <div class="mt-6 rounded-2xl bg-white/10 border border-white/10 p-3.5 text-center">
@@ -163,7 +162,7 @@
   <div id="app-view" class="hidden min-h-screen flex">
     <div id="mobile-backdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
 
-    <!-- SIDEBAR (Fix mobile 100dvh + Fix tombol expand desktop) -->
+    <!-- SIDEBAR -->
     <aside id="sidebar" class="sidebar-transition fixed lg:sticky top-0 left-0 z-40 h-[100dvh] w-64 shrink-0 p-3 flex flex-col -translate-x-full lg:translate-x-0">
       <div class="flex flex-col h-full rounded-3xl bg-slatebrand-900 text-white shadow-xl border border-slatebrand-700/50 p-3.5 overflow-y-auto pb-5">
         <div class="collapse-btn-wrap flex items-center justify-between px-1 mb-4">
@@ -181,7 +180,14 @@
         </div>
 
         <div class="flex items-center gap-2.5 px-1.5 mb-4">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDF2F7] text-slatebrand-900 font-extrabold text-sm shadow">W1</div>
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#070B14] border border-white/10 shadow p-1.5">
+            <svg viewBox="0 0 100 100" class="h-full w-full" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
+              <circle cx="50" cy="50" r="41" />
+              <line x1="21" y1="79" x2="62" y2="11" />
+              <line x1="21" y1="79" x2="80" y2="23" />
+              <line x1="21" y1="79" x2="89" y2="39" />
+            </svg>
+          </div>
           <div class="brand-text min-w-0">
             <div class="text-sm font-extrabold tracking-tight leading-tight truncate">PORTAL GENERUS</div>
             <div class="text-[10px] font-medium text-teal-200 truncate">Wontim One • 2027</div>
@@ -345,7 +351,7 @@
       return (jenjang === 'Remaja' || jenjang === 'Pranikah') ? MATERI1_CATS_DEWASA : MATERI1_CATS_MUDA;
     }
 
-    // Kelompok Materi 2 Umum (TIDAK termasuk 29 Karakter)
+    // Kelompok Materi 2 (TIDAK termasuk 29 Karakter)
     const MATERI2_CATEGORIES = [
       'Tajwid',
       "Makna Al-Qur'an",
@@ -398,21 +404,17 @@
       desaFilter: 'ALL',
       jenjangFilter: 'ALL',
       dashSort: 'rekap',
-      guruTab: 'presensi', // 'presensi' | 'materi2' | 'karakter29' | 'ekstra'
+      guruTab: 'presensi',
       sessionDate: '2027-01-01',
-      // Materi 2 Umum (rombel)
       m2BulkCat: 'Tajwid',
       m2BulkTopic: '',
       m2RemidiAktif: false,
       m2RemidiMateri: '',
       m2RemidiNilai: '',
-      // 29 Karakter Luhur (rombel + metode per sesi, bisa beda tiap hari/minggu/bulan)
       k29SelectedBabs: [],
       k29Metode: 'Teori dan Praktik',
-      // Olahraga & Seni (rombel + kegiatan lainnya)
       ekstraSelected: [],
       ekstraLainnya: '',
-      // Katalog state
       katJenjang: '',
       katBulan: '1',
       locks: {},
@@ -480,18 +482,7 @@
       return String(parseInt(parts[1] || '1', 10));
     }
 
-    // Format rapi target bulanan 29 Karakter (menghilangkan teks JSON mentah)
-    function formatTarget29Item(raw, fallbackIdx) {
-      if (!raw) return { label: `Bulan ${fallbackIdx}`, isi: '-' };
-      if (typeof raw === 'string') return { label: `Bulan ${fallbackIdx}`, isi: raw };
-      const nama = raw.nama || `Bulan ${raw.bulan || fallbackIdx}`;
-      const smt = raw.smt ? ` (Smt ${raw.smt})` : '';
-      const mat = Array.isArray(raw.materi) ? raw.materi.join(', ') : (raw.judul || raw.bab || raw.materi || '-');
-      return { label: `${nama}${smt}`, isi: mat };
-    }
-
     function getTarget29List() {
-      // Pembagian 12 bulan 29 Karakter Luhur (dari 29 KARAKTER (1).xlsx) lengkap dengan subjudul kelompok
       return [
         { label: 'Januari', subjudul: '1. TRI SUKSES', isi: 'Akhlaqul-Karimah & Alim-Faqih' },
         { label: 'Februari', subjudul: '1. TRI SUKSES', isi: 'Mandiri' },
@@ -508,10 +499,8 @@
       ];
     }
 
-    // Mapping bulan kalender (1=Jan..12=Des) ke bulan_no silabus (1=Juli..12=Juni)
     function getBulanSilabusNoFromDate(dateStr) {
-      const m = parseInt(getBulanNumberFromDate(dateStr), 10); // 1=Jan..12=Des
-      // Juli(7)->1, Agt(8)->2, ..., Des(12)->6, Jan(1)->7, Feb(2)->8, ..., Jun(6)->12
+      const m = parseInt(getBulanNumberFromDate(dateStr), 10);
       return m >= 7 ? (m - 6) : (m + 6);
     }
 
@@ -527,7 +516,6 @@
     function getKurikulumOptionsForKelas(kelas, kategori) {
       const KURIKULUM_BY_JENJANG = getKurikulumByJenjang();
 
-      // Kelompokkan kelas ke 4 jenjang silabus
       let keyJenjang = 'caberawit';
       if (['SMP 7', 'SMP 8', 'SMP 9'].includes(kelas)) keyJenjang = 'praremaja';
       else if (kelas === 'SMA/SMK') keyJenjang = 'remaja';
@@ -546,13 +534,11 @@
           if (bulanData[kategori] && Array.isArray(bulanData[kategori]) && bulanData[kategori].length) {
             return bulanData[kategori];
           }
-          // Gabungkan semua item kategori pada bulan aktif jika nama kategori tidak persis sama
           const combined = Object.values(bulanData).flat().filter(Boolean);
           if (combined.length) return combined;
         }
       }
 
-      // Fallback ke format lama window.SILABUS_12_BULAN jika ada
       const sbData = window.SILABUS_12_BULAN;
       if (sbData && sbData.kalender_silabus_12_bulan) {
         const listBulan = sbData.kalender_silabus_12_bulan[keyJenjang]?.silabus_12_bulan || [];
@@ -568,10 +554,9 @@
       return [`${kategori} — Bulan ${bulanNo}`];
     }
 
-    // Cek jadwal buka Kartu Rapor Resmi: Akhir Des / Awal Jan (Smt 1) & Akhir Jul / Awal Agt (Smt 2)
     function isRaporWindowOpen() {
       const now = new Date();
-      const m = now.getMonth() + 1; // 1..12
+      const m = now.getMonth() + 1;
       const d = now.getDate();
       const isSem1End = (m === 12 && d >= 20) || (m === 1 && d <= 15);
       const isSem2End = (m === 7 && d >= 20) || (m === 8 && d <= 15);
@@ -579,7 +564,7 @@
     }
 
     // =========================================================================
-    // 2. LOGIN & KOMUNIKASI SUPABASE
+    // 2. LOGIN OTOMATIS 6 DIGIT & KOMUNIKASI SUPABASE
     // =========================================================================
     async function callRpcSafe(fnName, params = {}) {
       const { data, error } = await sb.rpc(fnName, params);
@@ -587,22 +572,19 @@
       return data;
     }
 
-    document.getElementById('login-form').addEventListener('submit', async e => {
-      e.preventDefault();
-      const pin = document.getElementById('pin-input').value.trim();
+    let isLoggingIn = false;
+    async function performLogin(pin) {
+      if (isLoggingIn) return;
+      const pinEl = document.getElementById('pin-input');
       const err = document.getElementById('login-error');
-      const btn = document.getElementById('login-submit-btn');
-      const btnTxt = document.getElementById('login-btn-text');
+      const status = document.getElementById('login-status');
 
-      if (!/^\d{6}$/.test(pin)) {
-        err.textContent = 'PIN harus terdiri dari 6 angka.';
-        err.classList.remove('hidden');
-        return;
-      }
+      if (!/^\d{6}$/.test(pin)) return;
 
+      isLoggingIn = true;
       err.classList.add('hidden');
-      btn.disabled = true;
-      btnTxt.textContent = 'Memverifikasi...';
+      status.classList.remove('hidden');
+      pinEl.disabled = true;
 
       try {
         const res = await callRpcSafe('login_by_pin', { p_pin: pin });
@@ -610,6 +592,7 @@
         if (!user || (res && res.ok === false)) {
           err.textContent = (res && res.error) || 'PIN 6 angka tidak dikenali atau tidak aktif.';
           err.classList.remove('hidden');
+          pinEl.value = '';
           return;
         }
 
@@ -636,10 +619,26 @@
         console.error(ex);
         err.textContent = ex.message || 'Koneksi ke server gagal. Periksa internet Anda.';
         err.classList.remove('hidden');
+        pinEl.value = '';
       } finally {
-        btn.disabled = false;
-        btnTxt.textContent = 'Masuk ke Portal';
+        isLoggingIn = false;
+        status.classList.add('hidden');
+        pinEl.disabled = false;
+        if (!state.user) pinEl.focus();
       }
+    }
+
+    document.getElementById('pin-input').addEventListener('input', e => {
+      const cleaned = e.target.value.replace(/\D/g, '').slice(0, 6);
+      if (e.target.value !== cleaned) e.target.value = cleaned;
+      if (cleaned.length === 6) {
+        performLogin(cleaned);
+      }
+    });
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const pin = document.getElementById('pin-input').value.trim();
+      if (/^\d{6}$/.test(pin)) performLogin(pin);
     });
 
     async function loadPortalData(showMsg = false) {
@@ -663,7 +662,6 @@
           aktif: g.aktif !== false
         }));
 
-        // FALLBACK: Jika RPC get_portal_data belum mengembalikan data generus_2027 (dengan paging .range() agar >1000 baris terbaca semua)
         if (state.generus.length === 0) {
           try {
             let allRows = [];
@@ -715,7 +713,6 @@
           status: c.status || 'Baru'
         }));
 
-        // Ambil pengajuan generus langsung dari tabel jika RPC belum mengembalikan
         let pj = data?.pengajuan_generus || data?.pengajuan || [];
         if (!pj.length) {
           try {
@@ -841,7 +838,6 @@
           if (s.m1_nilai === 'A') m1Breakdown[m1c].a += 1;
         }
 
-        // Materi 2 Umum (TIDAK termasuk 29 Karakter)
         const cat = s.m2_kategori || '';
         if (s.m2_checked || (s.m2_materi && String(s.m2_materi).trim() !== '')) {
           m2Total += 1;
@@ -852,13 +848,11 @@
           }
         }
 
-        // 29 Karakter Luhur (TERPISAH)
         if (s.karakter_checked || (Array.isArray(s.karakter_bab) && s.karakter_bab.length)) {
           k29Total += 1;
           if (s.karakter_checked) k29Done += 1;
         }
 
-        // Olahraga & Seni (TERPISAH)
         if (s.olahraga_checked || (Array.isArray(s.olahraga_seni) && s.olahraga_seni.length)) {
           ekstraTotal += 1;
           if (s.olahraga_checked) ekstraDone += 1;
@@ -890,7 +884,7 @@
     }
 
     // =========================================================================
-    // 4. KARTU LAPORAN / RAPOR SEMESTERAN (Menggunakan NILAI, bukan persentase)
+    // 4. KARTU LAPORAN / RAPOR SEMESTERAN
     // =========================================================================
     function openRaporModal(gid) {
       const g = state.generus.find(x => String(x.id) === String(gid));
@@ -1076,12 +1070,12 @@
       document.getElementById('app-view').classList.add('hidden');
       document.getElementById('login-view').classList.remove('hidden');
       document.getElementById('pin-input').value = '';
+      document.getElementById('login-error').classList.add('hidden');
     });
 
     document.getElementById('refresh-data-btn').addEventListener('click', () => loadPortalData(true));
     document.getElementById('period-select').addEventListener('change', e => {
       state.period = e.target.value;
-      // Jika user memilih bulan spesifik (misal 2027-02), sinkronkan sessionDate ke bulan tersebut agar materi ikut berganti
       if (/^\d{4}-\d{2}$/.test(state.period)) {
         const day = (state.sessionDate || '2027-01-01').split('-')[2] || '01';
         state.sessionDate = `${state.period}-${day}`;
@@ -1140,8 +1134,6 @@
       else if (v === 'jenjang') renderJenjang(main);
       else if (v === 'generus') renderGenerus(main);
       else if (v === 'catatan') renderCatatan(main);
-      else if (v === 'katalog29') renderKatalog29(main);
-      else if (v === 'kurikulum') renderKurikulum(main);
       else if (v === 'pengaturan') renderPengaturan(main);
       lucide.createIcons();
     }
@@ -1167,9 +1159,6 @@
       const scoped = getScopedGenerus();
       const m = getMetricsForList(scoped);
       const u = state.user;
-      const scopeLabel = u.role === 'PPG'
-        ? (state.desaFilter === 'ALL' ? 'Seluruh Wontim One (5 Desa · 41 Kelompok)' : `Desa ${state.desaFilter}`)
-        : u.role === 'DESA' ? `Desa ${u.desa}` : `Kelompok ${u.kelompok} (${u.desa})`;
 
       main.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1250,7 +1239,7 @@
               <select id="dash-sort-select" class="rounded-xl bg-slatebrand-50 border border-slatebrand-100 px-2.5 py-1.5 text-[11px] font-bold text-slatebrand-900 outline-none">
                 <option value="rekap" ${state.dashSort === 'rekap' ? 'selected' : ''}>Urut: Rekap Materi 1&2</option>
                 <option value="att" ${state.dashSort === 'att' ? 'selected' : ''}>Urut: Kehadiran</option>
-                <option value="m1" ${state.dashSort === 'm1' ? 'selected' : ''}>Urut: Materi 1 (A)</option>
+                <option value="m1" ${state.dashSort === 'm1' ? 'selected' : ''}>Urut: Materi 1</option>
                 <option value="m2" ${state.dashSort === 'm2' ? 'selected' : ''}>Urut: Materi 2</option>
                 <option value="k29" ${state.dashSort === 'k29' ? 'selected' : ''}>Urut: 29 Karakter</option>
                 <option value="nama" ${state.dashSort === 'nama' ? 'selected' : ''}>Urut: Nama A–Z</option>
@@ -1288,11 +1277,15 @@
                     <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${jm.attPct}%"></div></div>
                   </div>
                   <div>
-                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi 1 (A)</span><span class="font-bold text-teal-700">${jm.m1PctA}%</span></div>
+                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Rekap Materi</span><span class="font-bold text-slatebrand-900">${jm.rekapTotalPct}%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-slatebrand-900 rounded-full" style="width:${jm.rekapTotalPct}%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi 1</span><span class="font-bold text-teal-700">${jm.m1PctA}%</span></div>
                     <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-teal-600 rounded-full" style="width:${jm.m1PctA}%"></div></div>
                   </div>
                   <div>
-                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi 2 (Umum)</span><span class="font-bold text-blue-700">${jm.m2Pct}%</span></div>
+                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi 2</span><span class="font-bold text-blue-700">${jm.m2Pct}%</span></div>
                     <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${jm.m2Pct}%"></div></div>
                   </div>
                   <div>
@@ -1377,7 +1370,7 @@
                 <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${it.attPct}%"></div></div>
               </div>
               <div>
-                <div class="flex justify-between mb-0.5"><span class="text-slate-600">Mat.1 (A)</span><span class="font-bold text-teal-700">${it.m1PctA}%</span></div>
+                <div class="flex justify-between mb-0.5"><span class="text-slate-600">Mat.1</span><span class="font-bold text-teal-700">${it.m1PctA}%</span></div>
                 <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-teal-600 rounded-full" style="width:${it.m1PctA}%"></div></div>
               </div>
               <div>
@@ -1436,7 +1429,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW: PRESENSI & PENILAIAN HARIAN (SERAGAM CEKLIS ROMBEL)
+    // VIEW: PRESENSI & PENILAIAN HARIAN
     // -------------------------------------------------------------------------
     function renderGuruInput(main) {
       const u = state.user;
@@ -1453,7 +1446,10 @@
       main.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-extrabold text-slatebrand-900">Presensi & Penilaian — Kel. ${escapeHtml(u.kelompok)}</h2>
+            <h2 class="text-lg font-extrabold text-slatebrand-900 flex flex-wrap items-center gap-2">
+              <span>Presensi & Penilaian</span>
+              <span class="rounded-xl bg-slatebrand-900 text-white px-3.5 py-1.5 text-xs font-bold shadow">Kel. ${escapeHtml(u.kelompok)}</span>
+            </h2>
             <p class="text-xs text-slatebrand-600 mt-0.5">Skema Materi 2, 29 Karakter, dan Olahraga & Seni seragam dengan ceklis rombel per sesi.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -1487,7 +1483,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex flex-wrap bg-white p-1 rounded-2xl border border-slatebrand-100 shadow-sm gap-1">
               <button data-gtab="presensi" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.guruTab === 'presensi' ? 'bg-slatebrand-900 text-white' : 'text-slatebrand-700 hover:bg-slate-100'}">1. Presensi & Mat. 1</button>
-              <button data-gtab="materi2" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.guruTab === 'materi2' ? 'bg-slatebrand-900 text-white' : 'text-slatebrand-700 hover:bg-slate-100'}">2. Materi 2 (Umum)</button>
+              <button data-gtab="materi2" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.guruTab === 'materi2' ? 'bg-slatebrand-900 text-white' : 'text-slatebrand-700 hover:bg-slate-100'}">2. Materi 2</button>
               <button data-gtab="karakter29" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.guruTab === 'karakter29' ? 'bg-teal-700 text-white' : 'text-teal-800 hover:bg-teal-50'}">3. 29 Karakter</button>
               <button data-gtab="ekstra" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.guruTab === 'ekstra' ? 'bg-amber-600 text-white' : 'text-amber-800 hover:bg-amber-50'}">4. Olahraga & Seni</button>
             </div>
@@ -1769,7 +1765,7 @@
         <div class="card p-5 space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kelompok Materi 2 (Umum)</label>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kelompok Materi 2</label>
               <select id="m2-bulk-cat" ${locked ? 'disabled' : ''} class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-slatebrand-900">
                 ${MATERI2_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${state.m2BulkCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
               </select>
@@ -1963,8 +1959,8 @@
                     <th class="px-4 py-3">Nama Generus</th>
                     <th class="px-3 py-3">Jenjang / Kelas</th>
                     <th class="px-3 py-3 text-center">Kehadiran</th>
-                    <th class="px-3 py-3 text-center">Mat. 1 (A/B)</th>
-                    <th class="px-3 py-3 text-center">Mat. 2</th>
+                    <th class="px-3 py-3 text-center">Materi 1</th>
+                    <th class="px-3 py-3 text-center">Materi 2</th>
                     <th class="px-3 py-3 text-center">29 Kar.</th>
                     <th class="px-3 py-3 text-center">Ekstra</th>
                     <th class="px-3 py-3 text-center">Kartu Laporan</th>
@@ -1977,7 +1973,7 @@
                       <td class="px-4 py-2.5 font-semibold text-slatebrand-900">${escapeHtml(g.nama)}</td>
                       <td class="px-3 py-2.5 text-slate-600">${escapeHtml(g.jenjang)} · ${escapeHtml(g.kelas)}</td>
                       <td class="px-3 py-2.5 text-center font-bold text-emerald-700">${gm.attPct}%</td>
-                      <td class="px-3 py-2.5 text-center"><span class="pill-a px-1.5 py-0.5 rounded-full font-bold mr-1">A:${gm.m1A}</span><span class="pill-b px-1.5 py-0.5 rounded-full font-bold">B:${gm.m1B}</span></td>
+                      <td class="px-3 py-2.5 text-center font-bold text-teal-700">${gm.m1PctA}%</td>
                       <td class="px-3 py-2.5 text-center font-bold text-blue-700">${gm.m2Pct}%</td>
                       <td class="px-3 py-2.5 text-center font-bold text-teal-800">${gm.k29Pct}%</td>
                       <td class="px-3 py-2.5 text-center font-bold text-amber-700">${gm.ekstraPct}%</td>
@@ -2036,8 +2032,8 @@
                   <th class="px-3 py-3">Desa</th>
                   <th class="px-3 py-3 text-center">Generus</th>
                   <th class="px-3 py-3 text-center">Hadir</th>
-                  <th class="px-3 py-3 text-center">Mat. 1 (A)</th>
-                  <th class="px-3 py-3 text-center">Mat. 2</th>
+                  <th class="px-3 py-3 text-center">Materi 1</th>
+                  <th class="px-3 py-3 text-center">Materi 2</th>
                   <th class="px-3 py-3 text-center">29 Kar.</th>
                 </tr>
               </thead>
@@ -2110,7 +2106,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW: DATA GENERUS (Edit LANGSUNG TANPA approval; Tambah & Nonaktif APPROVAL)
+    // VIEW: DATA GENERUS
     // -------------------------------------------------------------------------
     function renderGenerus(main) {
       const u = state.user;
@@ -2359,7 +2355,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW: CATATAN (Menu bernama "Catatan" saja, menyimpan SEMUA field utuh)
+    // VIEW: CATATAN
     // -------------------------------------------------------------------------
     function renderCatatan(main) {
       const u = state.user;
@@ -2483,135 +2479,6 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW: KATALOG 29 KARAKTER (Fix Bulan 0..11 & JSON mentah)
-    // -------------------------------------------------------------------------
-    function renderKatalog29(main) {
-      const kData = window.KATALOG_29_KARAKTER || window.DATA_29_KARAKTER?.katalog || [];
-      const targetList = getTarget29List();
-
-      const blnCards = targetList.map(t => `
-        <div class="rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs space-y-1">
-          <div class="flex items-center justify-between gap-1 flex-wrap">
-            <span class="font-extrabold text-teal-900">${escapeHtml(t.label)}</span>
-            ${t.subjudul ? `<span class="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-white border border-teal-200 text-teal-700">${escapeHtml(t.subjudul)}</span>` : ''}
-          </div>
-          <div class="text-slate-700 leading-snug">${escapeHtml(t.isi)}</div>
-        </div>
-      `).join('');
-
-      const items = kData.map((k, i) => `
-        <details class="card overflow-hidden group">
-          <summary class="px-4 py-3 font-bold text-sm text-slatebrand-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
-            <span>${i + 1}. ${escapeHtml(k.judul || k.nama || '')}</span>
-            <i data-lucide="chevron-down" class="h-4 w-4 text-slate-400"></i>
-          </summary>
-          <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3 text-xs">
-            ${k.pengertian ? `<div><span class="font-bold text-slatebrand-900">Pengertian:</span> ${escapeHtml(k.pengertian)}</div>` : ''}
-            ${k.dalilArab || k.dalil_arab ? `<div dir="rtl" class="arabic-text text-right bg-slate-50 p-3 rounded-xl border border-slate-200 text-slatebrand-900">${k.dalilArab || k.dalil_arab}</div>` : ''}
-            ${k.contohPraktik || k.contoh_praktik ? `<div><span class="font-bold text-slatebrand-900">Contoh Praktik:</span> ${escapeHtml(k.contohPraktik || k.contoh_praktik)}</div>` : ''}
-          </div>
-        </details>
-      `).join('');
-
-      main.innerHTML = `
-        <div class="space-y-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slatebrand-900">29 Karakter Luhur — Pembagian 12 Bulan</h2>
-            <p class="text-xs text-slatebrand-600">Dilengkapi pengertian, dalil Arab utuh, dan contoh praktik.</p>
-          </div>
-          <div class="card p-4 space-y-3">
-            <h3 class="text-sm font-bold text-slatebrand-900">Jadwal 12 Bulan</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">${blnCards}</div>
-          </div>
-          <div class="space-y-2.5">${items || `<div class="card p-6 text-xs text-slate-500">Data 29 karakter belum termuat.</div>`}</div>
-        </div>
-      `;
-    }
-
-    // -------------------------------------------------------------------------
-    // VIEW: KATALOG KURIKULUM (Membaca window.SILABUS_12_BULAN)
-    // -------------------------------------------------------------------------
-    function renderKurikulum(main) {
-      const sbData = window.SILABUS_12_BULAN;
-      if (!sbData || !sbData.kalender_silabus_12_bulan) {
-        main.innerHTML = `<div class="card p-6 text-sm text-slate-600">File <b>kurikulum-data.js</b> (SILABUS_12_BULAN) belum termuat.</div>`;
-        return;
-      }
-
-      const cal = sbData.kalender_silabus_12_bulan;
-      const validKeys = Object.keys(cal); // caberawit, praremaja, remaja, pranikah
-      if (!state.katJenjang || !validKeys.includes(state.katJenjang)) {
-        state.katJenjang = validKeys[0] || 'caberawit';
-      }
-
-      const jenjangObj = cal[state.katJenjang];
-      const listBulan = jenjangObj?.silabus_12_bulan || [];
-      const bulanAktif = listBulan.find(item => String(item.bulan_no) === String(state.katBulan)) || listBulan[0];
-
-      const detailHtml = bulanAktif ? `
-        <div class="p-4 space-y-3 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-1 rounded-full bg-slatebrand-100 text-slatebrand-900 font-bold">${escapeHtml(bulanAktif.semester)}</span>
-            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-bold">Mode: ${escapeHtml(bulanAktif.mode_kbm)}</span>
-            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">Bobot Efektif: ${Math.round((bulanAktif.bobot_efektif || 0) * 100)}%</span>
-            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">Ekstra: ${escapeHtml(bulanAktif.status_ekstra)}</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/60">
-              <div class="font-bold text-slatebrand-900 mb-1">Kelompok 1 — BTA</div>
-              <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_1_bta || '-')}</div>
-            </div>
-            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/60">
-              <div class="font-bold text-slatebrand-900 mb-1">Kelompok 1 — Hafalan Al-Qur'an, Doa & Dalil</div>
-              <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_1_hafalan || '-')}</div>
-            </div>
-          </div>
-          <div class="rounded-xl border border-blue-200 p-3 bg-blue-50/40">
-            <div class="font-bold text-blue-900 mb-1">Kelompok 2 (Umum)</div>
-            <div class="text-slate-700">${escapeHtml(bulanAktif.kelompok_2 || '-')}</div>
-          </div>
-          <div class="rounded-xl border border-amber-200 p-3 bg-amber-50/40">
-            <div class="font-bold text-amber-900 mb-1">Olahraga & Seni (Ekstra)</div>
-            <div class="text-slate-700">${escapeHtml(bulanAktif.ekstra_raw || '-')}</div>
-          </div>
-          <div class="text-[11px] text-slate-500">
-            <b>Catatan:</b> ${escapeHtml(bulanAktif.catatan_penyesuaian || '-')} &nbsp;|&nbsp;
-            <b>Output Evaluasi:</b> ${escapeHtml(bulanAktif.output_evaluasi || '-')}
-          </div>
-        </div>
-      ` : `<div class="p-6 text-center text-xs text-slate-500">Data bulan ini tidak ditemukan.</div>`;
-
-      main.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-extrabold text-slatebrand-900">Katalog Kurikulum 12 Bulan (TA ${escapeHtml(sbData.meta_umum?.tahun_ajaran || '2026/2027')})</h2>
-              <p class="text-xs text-slatebrand-600">Menampilkan ${validKeys.length} jenjang aktif (Caberawit, Praremaja, Remaja, Pranikah).</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="kat-jenjang-sel" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-2 text-xs font-bold text-slatebrand-900 shadow-sm outline-none">
-                ${validKeys.map(k => `<option value="${escapeHtml(k)}" ${state.katJenjang === k ? 'selected' : ''}>${escapeHtml(cal[k].label)}</option>`).join('')}
-              </select>
-              <select id="kat-bulan-sel" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-2 text-xs font-bold text-slatebrand-900 shadow-sm outline-none">
-                ${listBulan.map(item => `<option value="${item.bulan_no}" ${String(state.katBulan) === String(item.bulan_no) ? 'selected' : ''}>Bulan ${item.bulan_no} — ${escapeHtml(item.bulan)}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div class="card overflow-hidden">
-            <div class="bg-slatebrand-900 text-white px-4 py-2.5 text-xs font-bold flex items-center justify-between">
-              <span>${escapeHtml(jenjangObj.label)}</span>
-              <span class="text-teal-200">${bulanAktif ? `Bulan ${bulanAktif.bulan_no} (${escapeHtml(bulanAktif.bulan)})` : ''}</span>
-            </div>
-            ${detailHtml}
-          </div>
-        </div>
-      `;
-
-      document.getElementById('kat-jenjang-sel')?.addEventListener('change', e => { state.katJenjang = e.target.value; renderView(); });
-      document.getElementById('kat-bulan-sel')?.addEventListener('change', e => { state.katBulan = e.target.value; renderView(); });
-    }
-
-    // -------------------------------------------------------------------------
     // VIEW: TUTUP BUKU & EKSPOR CSV
     // -------------------------------------------------------------------------
     function renderPengaturan(main) {
@@ -2671,7 +2538,7 @@
 
     function exportCsv() {
       const scoped = getScopedGenerus();
-      const rows = [['ID', 'Desa', 'Kelompok', 'Nama', 'Jenjang', 'Kelas', 'Kehadiran%', 'Materi1_A%', 'Materi2_Umum%', 'Karakter29%', 'Ekstra%']];
+      const rows = [['ID', 'Desa', 'Kelompok', 'Nama', 'Jenjang', 'Kelas', 'Kehadiran%', 'Materi1%', 'Materi2%', 'Karakter29%', 'Ekstra%']];
       scoped.forEach(g => {
         const gm = getMetricsForList([g]);
         rows.push([g.id, g.desa, g.kelompok, g.nama, g.jenjang, g.kelas, gm.attPct, gm.m1PctA, gm.m2Pct, gm.k29Pct, gm.ekstraPct]);
@@ -2691,4 +2558,3 @@
   </script>
 </body>
 </html>
-```[cite: 17, 18]
