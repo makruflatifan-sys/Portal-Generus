@@ -107,32 +107,33 @@
   </div>
 
   <!-- ================= HALAMAN LOGIN ================= -->
-  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#EDF2F7] via-[#E4ECF3] to-[#D8E4EE]">
-    <div class="w-full max-w-md">
-      <div class="rounded-3xl bg-slatebrand-900 text-white p-7 sm:p-8 shadow-2xl border border-slatebrand-700/60">
-        <div class="flex items-center justify-between mb-6">
-          <div class="flex items-center gap-2">
-            <span class="h-3 w-3 rounded-full bg-[#F87171]"></span>
-            <span class="h-3 w-3 rounded-full bg-[#FBBF24]"></span>
-            <span class="h-3 w-3 rounded-full bg-[#34D399]"></span>
-          </div>
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-teal-200 bg-white/10 px-2.5 py-1 rounded-full">Edisi 2027</span>
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-[#EEF3F7]">
+    <div class="w-full max-w-[390px]">
+      <div class="rounded-[34px] bg-[#072128] text-white px-7 pt-6 pb-8 shadow-[0_24px_60px_rgba(7,33,40,0.28)] flex flex-col items-center">
+        <!-- Badge EDISI 2027 di kanan atas -->
+        <div class="w-full flex justify-end mb-2">
+          <span class="rounded-full bg-[#F8FAFC] border-[1.5px] border-[#F0B45B] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#072128] uppercase">EDISI 2027</span>
         </div>
 
-        <div class="text-center mb-6">
-          <div class="mx-auto mb-3.5 flex h-16 w-16 items-center justify-center rounded-full bg-[#070B14] shadow-md border border-white/15 p-2.5">
-            <svg viewBox="0 0 100 100" class="h-full w-full" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
-              <circle cx="50" cy="50" r="41" />
-              <line x1="21" y1="79" x2="62" y2="11" />
-              <line x1="21" y1="79" x2="80" y2="23" />
-              <line x1="21" y1="79" x2="89" y2="39" />
-            </svg>
-          </div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-white">PORTAL GENERUS</h1>
-          <p class="text-xs text-slatebrand-100/85 mt-1">Sistem Evaluasi dan Pemantauan Generus <b class="text-teal-200">Wontim One</b></p>
+        <!-- Logo bulat dengan ring emas/oranye -->
+        <div class="mb-6 flex h-[88px] w-[88px] items-center justify-center rounded-full border-[2.5px] border-[#F0B45B] p-2">
+          <svg viewBox="0 0 100 100" class="h-14 w-14" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
+            <circle cx="50" cy="50" r="41" />
+            <line x1="21" y1="79" x2="62" y2="11" />
+            <line x1="21" y1="79" x2="80" y2="23" />
+            <line x1="21" y1="79" x2="89" y2="39" />
+          </svg>
         </div>
 
-        <form id="login-form" class="space-y-4">
+        <!-- Judul & Subjudul -->
+        <div class="text-center mb-7">
+          <h1 class="text-[28px] font-extrabold tracking-tight text-white leading-tight">PORTAL GENERUS</h1>
+          <p class="text-[14px] text-[#E2E8F0] mt-2 leading-snug">Sistem Evaluasi dan Pemantauan Generus</p>
+          <p class="text-[16px] font-extrabold text-[#F0B45B] mt-1">Wontim One</p>
+        </div>
+
+        <!-- Input PIN 6 digit -->
+        <form id="login-form" class="w-full mb-5">
           <div>
             <input
               id="pin-input"
@@ -141,25 +142,36 @@
               maxlength="6"
               autocomplete="off"
               placeholder="••••••"
-              class="pin-dot w-full rounded-2xl bg-[#EDF2F7] text-slatebrand-900 text-center text-2xl font-extrabold py-3.5 px-4 outline-none ring-2 ring-transparent focus:ring-teal-300 transition placeholder:text-slate-400"
+              class="pin-dot w-full rounded-[22px] bg-[#F8F9FA] text-[#072128] text-center text-[26px] font-extrabold py-3.5 px-4 outline-none ring-2 ring-transparent focus:ring-[#F0B45B] transition placeholder:text-[#072128]/35"
             />
             <p id="login-status" class="text-xs text-teal-200 mt-2 text-center hidden">Memverifikasi...</p>
             <p id="login-error" class="text-xs text-rose-300 mt-2 text-center hidden"></p>
           </div>
         </form>
 
-        <div class="mt-6 space-y-3">
-          <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5 text-center">
-            <p class="text-[11px] text-slatebrand-100/85 leading-relaxed">
-              Gunakan PIN 6 angka resmi dari <b>Bid. Kurikulum Wontim One</b>.<br />
-              Koneksi aman dan terverifikasi.
-            </p>
-          </div>
-          <div class="rounded-2xl bg-teal-500/15 border border-teal-300/25 p-3.5 text-center">
-            <p class="text-[11px] font-medium italic text-teal-100 leading-relaxed">
-              "Sebaik-baiknya kalian adalah orang yang belajar Al-Quran dan mengajarkannya"
-            </p>
-          </div>
+        <!-- Kotak informasi hijau tua -->
+        <div class="w-full rounded-[22px] bg-[#0E434D] px-5 py-5 text-center mb-7">
+          <p class="text-[13px] text-[#E6F4F6] leading-relaxed">
+            Gunakan PIN 6 angka resmi dari<br />
+            <b class="text-[#F0B45B] font-bold">Bid. Kurikulum Wontim One.</b><br />
+            Koneksi aman dan terverifikasi.
+          </p>
+        </div>
+
+        <!-- Kutipan hadits -->
+        <div class="text-center px-3 mb-8">
+          <p class="text-[13px] italic text-[#F8F4DF] leading-relaxed">
+            "Sebaik-baiknya kalian adalah<br />
+            orang yang belajar Al-Quran<br />
+            dan mengajarkannya"
+          </p>
+        </div>
+
+        <!-- 3 titik warna di bawah tengah -->
+        <div class="flex items-center justify-center gap-3">
+          <span class="h-3.5 w-3.5 rounded-full bg-[#EF5B44]"></span>
+          <span class="h-3.5 w-3.5 rounded-full bg-[#F5CB4B]"></span>
+          <span class="h-3.5 w-3.5 rounded-full bg-[#64C481]"></span>
         </div>
       </div>
     </div>
