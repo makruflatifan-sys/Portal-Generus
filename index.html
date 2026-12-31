@@ -120,7 +120,7 @@
         </div>
 
         <div class="text-center mb-6">
-          <div class="mx-auto mb-3.5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#070B14] shadow-md border border-white/10 p-2.5">
+          <div class="mx-auto mb-3.5 flex h-16 w-16 items-center justify-center rounded-full bg-[#070B14] shadow-md border border-white/15 p-2.5">
             <svg viewBox="0 0 100 100" class="h-full w-full" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
               <circle cx="50" cy="50" r="41" />
               <line x1="21" y1="79" x2="62" y2="11" />
@@ -129,7 +129,7 @@
             </svg>
           </div>
           <h1 class="text-2xl font-extrabold tracking-tight text-white">PORTAL GENERUS</h1>
-          <p class="text-xs text-slatebrand-100/80 mt-1">Sistem Evaluasi dan Pemantauan Generus</p>
+          <p class="text-xs text-slatebrand-100/85 mt-1">Sistem Evaluasi dan Pemantauan Generus <b class="text-teal-200">Wontim One</b></p>
         </div>
 
         <form id="login-form" class="space-y-4">
@@ -148,11 +148,18 @@
           </div>
         </form>
 
-        <div class="mt-6 rounded-2xl bg-white/10 border border-white/10 p-3.5 text-center">
-          <p class="text-[11px] text-slatebrand-100/85 leading-relaxed">
-            Gunakan PIN 6 angka resmi dari <b>Bid. Kurikulum Wontim One</b>.<br />
-            Koneksi aman dan terverifikasi.
-          </p>
+        <div class="mt-6 space-y-3">
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5 text-center">
+            <p class="text-[11px] text-slatebrand-100/85 leading-relaxed">
+              Gunakan PIN 6 angka resmi dari <b>Bid. Kurikulum Wontim One</b>.<br />
+              Koneksi aman dan terverifikasi.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-teal-500/15 border border-teal-300/25 p-3.5 text-center">
+            <p class="text-[11px] font-medium italic text-teal-100 leading-relaxed">
+              "Sebaik-baiknya kalian adalah orang yang belajar Al-Quran dan mengajarkannya"
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -180,7 +187,7 @@
         </div>
 
         <div class="flex items-center gap-2.5 px-1.5 mb-4">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#070B14] border border-white/10 shadow p-1.5">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#070B14] border border-white/15 shadow p-1.5">
             <svg viewBox="0 0 100 100" class="h-full w-full" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
               <circle cx="50" cy="50" r="41" />
               <line x1="21" y1="79" x2="62" y2="11" />
@@ -1073,7 +1080,22 @@
       document.getElementById('login-error').classList.add('hidden');
     });
 
-    document.getElementById('refresh-data-btn').addEventListener('click', () => loadPortalData(true));
+    document.getElementById('refresh-data-btn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const icon = btn.querySelector('svg, i');
+      if (icon) icon.classList.add('animate-spin');
+      btn.disabled = true;
+      try {
+        await Promise.all([
+          loadPortalData(true),
+          new Promise(r => setTimeout(r, 600))
+        ]);
+      } finally {
+        const iconAfter = btn.querySelector('svg, i');
+        if (iconAfter) iconAfter.classList.remove('animate-spin');
+        btn.disabled = false;
+      }
+    });
     document.getElementById('period-select').addEventListener('change', e => {
       state.period = e.target.value;
       if (/^\d{4}-\d{2}$/.test(state.period)) {
@@ -1183,11 +1205,22 @@
         ${state.generus.length === 0 ? emptyGenerusNotice() : ''}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          <div class="rounded-2xl p-4 flex items-center gap-3.5 bg-slatebrand-900 text-white shadow-md">
-            <div class="h-11 w-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="users" class="h-5 w-5"></i></div>
-            <div>
-              <div class="text-[11px] font-semibold text-slatebrand-100 uppercase tracking-wide">Total Generus</div>
-              <div class="text-2xl font-extrabold text-white">${m.count.toLocaleString('id-ID')}</div>
+          <div class="rounded-2xl p-4 flex flex-col justify-between gap-2.5 bg-slatebrand-900 text-white shadow-md">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0"><i data-lucide="users" class="h-5 w-5"></i></div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-slatebrand-100 uppercase tracking-wide">Total Generus</div>
+                <div class="text-2xl font-extrabold text-white leading-tight">${m.count.toLocaleString('id-ID')}</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-white/15 text-[10px]">
+              ${JENJANG_LIST.map(j => {
+                const cnt = scoped.filter(g => g.jenjang === j).length;
+                return `<div class="flex items-center justify-between bg-white/10 rounded-lg px-2 py-1">
+                  <span class="text-slatebrand-100 truncate">${j}</span>
+                  <b class="text-teal-200 ml-1">${cnt.toLocaleString('id-ID')}</b>
+                </div>`;
+              }).join('')}
             </div>
           </div>
 
@@ -1228,9 +1261,9 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          ${u.role !== 'KELOMPOK' ? `
-          <div class="card p-4 sm:p-5 lg:col-span-3 flex flex-col">
+        ${u.role !== 'KELOMPOK' ? `
+        <div class="grid grid-cols-1 gap-4">
+          <div class="card p-4 sm:p-5 flex flex-col">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <h3 class="text-sm font-bold text-slatebrand-900">${u.role === 'PPG' ? (state.desaFilter === 'ALL' ? 'Perbandingan Berperingkat per Desa' : 'Perbandingan Berperingkat per Kelompok') : 'Perbandingan Berperingkat per Kelompok'}</h3>
@@ -1247,18 +1280,8 @@
             </div>
             <div id="comparison-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
           </div>
-          ` : ''}
-
-          <div class="card p-5 ${u.role === 'KELOMPOK' ? 'lg:col-span-5' : 'lg:col-span-2'}">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-bold text-slatebrand-900">Sebaran per Jenjang</h3>
-              <span class="text-[11px] font-medium text-slate-500">4 Jenjang</span>
-            </div>
-            <div class="relative h-72">
-              <canvas id="chart-jenjang"></canvas>
-            </div>
-          </div>
         </div>
+        ` : ''}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           ${JENJANG_LIST.map(j => {
@@ -1364,10 +1387,14 @@
                 Mat 1&2: ${it.rekapTotalPct}%
               </span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
               <div>
                 <div class="flex justify-between mb-0.5"><span class="text-slate-600">Hadir</span><span class="font-bold text-emerald-700">${it.attPct}%</span></div>
                 <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${it.attPct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><span class="text-slate-600">Mat 1&2</span><span class="font-bold text-slatebrand-900">${it.rekapTotalPct}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-slatebrand-900 rounded-full" style="width:${it.rekapTotalPct}%"></div></div>
               </div>
               <div>
                 <div class="flex justify-between mb-0.5"><span class="text-slate-600">Mat.1</span><span class="font-bold text-teal-700">${it.m1PctA}%</span></div>
@@ -1386,46 +1413,7 @@
         `).join('');
       }
 
-      const ctx2 = document.getElementById('chart-jenjang').getContext('2d');
-      const jenjangCounts = JENJANG_LIST.map(j => scoped.filter(g => g.jenjang === j).length);
-      charts.jenjang = new Chart(ctx2, {
-        type: 'bar',
-        data: {
-          labels: JENJANG_LIST,
-          datasets: [{
-            label: 'Jumlah Generus',
-            data: jenjangCounts,
-            backgroundColor: ['#223845', '#0D9488', '#3B82F6', '#D97706'],
-            borderRadius: 8,
-            borderSkipped: false,
-            barThickness: 28
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.parsed.x} generus`
-              }
-            }
-          },
-          scales: {
-            x: {
-              beginAtZero: true,
-              ticks: { precision: 0, font: { size: 11 } },
-              grid: { color: '#E2E8F0' }
-            },
-            y: {
-              ticks: { font: { size: 12, weight: 'bold' }, color: '#192A34' },
-              grid: { display: false }
-            }
-          }
-        }
-      });
+
     }
 
     // -------------------------------------------------------------------------
@@ -1959,6 +1947,7 @@
                     <th class="px-4 py-3">Nama Generus</th>
                     <th class="px-3 py-3">Jenjang / Kelas</th>
                     <th class="px-3 py-3 text-center">Kehadiran</th>
+                    <th class="px-3 py-3 text-center">Mat 1&2</th>
                     <th class="px-3 py-3 text-center">Materi 1</th>
                     <th class="px-3 py-3 text-center">Materi 2</th>
                     <th class="px-3 py-3 text-center">29 Kar.</th>
@@ -1973,6 +1962,7 @@
                       <td class="px-4 py-2.5 font-semibold text-slatebrand-900">${escapeHtml(g.nama)}</td>
                       <td class="px-3 py-2.5 text-slate-600">${escapeHtml(g.jenjang)} · ${escapeHtml(g.kelas)}</td>
                       <td class="px-3 py-2.5 text-center font-bold text-emerald-700">${gm.attPct}%</td>
+                      <td class="px-3 py-2.5 text-center font-extrabold text-slatebrand-900">${gm.rekapTotalPct}%</td>
                       <td class="px-3 py-2.5 text-center font-bold text-teal-700">${gm.m1PctA}%</td>
                       <td class="px-3 py-2.5 text-center font-bold text-blue-700">${gm.m2Pct}%</td>
                       <td class="px-3 py-2.5 text-center font-bold text-teal-800">${gm.k29Pct}%</td>
@@ -2032,6 +2022,7 @@
                   <th class="px-3 py-3">Desa</th>
                   <th class="px-3 py-3 text-center">Generus</th>
                   <th class="px-3 py-3 text-center">Hadir</th>
+                  <th class="px-3 py-3 text-center">Mat 1&2</th>
                   <th class="px-3 py-3 text-center">Materi 1</th>
                   <th class="px-3 py-3 text-center">Materi 2</th>
                   <th class="px-3 py-3 text-center">29 Kar.</th>
@@ -2046,6 +2037,7 @@
                     <td class="px-3 py-2.5 text-slate-600">${escapeHtml(k.desa)}</td>
                     <td class="px-3 py-2.5 text-center font-semibold">${km.count}</td>
                     <td class="px-3 py-2.5 text-center font-bold text-emerald-700">${km.attPct}%</td>
+                    <td class="px-3 py-2.5 text-center font-extrabold text-slatebrand-900">${km.rekapTotalPct}%</td>
                     <td class="px-3 py-2.5 text-center font-bold text-teal-700">${km.m1PctA}%</td>
                     <td class="px-3 py-2.5 text-center font-bold text-blue-700">${km.m2Pct}%</td>
                     <td class="px-3 py-2.5 text-center font-bold text-teal-900">${km.k29Pct}%</td>
@@ -2081,6 +2073,7 @@
                 <td class="py-1.5 font-semibold text-slatebrand-900">${kls}</td>
                 <td class="py-1.5 text-center">${km.count}</td>
                 <td class="py-1.5 text-center font-bold text-emerald-700">${km.attPct}%</td>
+                <td class="py-1.5 text-center font-extrabold text-slatebrand-900">${km.rekapTotalPct}%</td>
                 <td class="py-1.5 text-center font-bold text-teal-700">${km.m1PctA}%</td>
                 <td class="py-1.5 text-center font-bold text-blue-700">${km.m2Pct}%</td>
                 <td class="py-1.5 text-center font-bold text-teal-900">${km.k29Pct}%</td>
@@ -2094,7 +2087,7 @@
                 </div>
                 <table class="w-full text-xs">
                   <thead class="text-[10px] uppercase text-slate-400">
-                    <tr><th class="text-left pb-1">Kelas</th><th class="pb-1">Jml</th><th class="pb-1">Hadir</th><th class="pb-1">Mat.1</th><th class="pb-1">Mat.2</th><th class="pb-1">29K</th></tr>
+                    <tr><th class="text-left pb-1">Kelas</th><th class="pb-1">Jml</th><th class="pb-1">Hadir</th><th class="pb-1">1&2</th><th class="pb-1">Mat.1</th><th class="pb-1">Mat.2</th><th class="pb-1">29K</th></tr>
                   </thead>
                   <tbody>${klsRows}</tbody>
                 </table>
@@ -2538,10 +2531,10 @@
 
     function exportCsv() {
       const scoped = getScopedGenerus();
-      const rows = [['ID', 'Desa', 'Kelompok', 'Nama', 'Jenjang', 'Kelas', 'Kehadiran%', 'Materi1%', 'Materi2%', 'Karakter29%', 'Ekstra%']];
+      const rows = [['ID', 'Desa', 'Kelompok', 'Nama', 'Jenjang', 'Kelas', 'Kehadiran%', 'Mat1&2%', 'Materi1%', 'Materi2%', 'Karakter29%', 'Ekstra%']];
       scoped.forEach(g => {
         const gm = getMetricsForList([g]);
-        rows.push([g.id, g.desa, g.kelompok, g.nama, g.jenjang, g.kelas, gm.attPct, gm.m1PctA, gm.m2Pct, gm.k29Pct, gm.ekstraPct]);
+        rows.push([g.id, g.desa, g.kelompok, g.nama, g.jenjang, g.kelas, gm.attPct, gm.rekapTotalPct, gm.m1PctA, gm.m2Pct, gm.k29Pct, gm.ekstraPct]);
       });
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
