@@ -663,15 +663,29 @@
           aktif: g.aktif !== false
         }));
 
-        // FALLBACK: Jika RPC get_portal_data belum mengembalikan data generus_2027
+        // FALLBACK: Jika RPC get_portal_data belum mengembalikan data generus_2027 (dengan paging .range() agar >1000 baris terbaca semua)
         if (state.generus.length === 0) {
           try {
-            const { data: gTbl, error: gErr } = await sb
-              .from('generus_2027')
-              .select('*')
-              .order('nama', { ascending: true });
-            if (!gErr && Array.isArray(gTbl) && gTbl.length > 0) {
-              state.generus = gTbl.map(g => ({
+            let allRows = [];
+            let from = 0;
+            const pageSize = 1000;
+            while (true) {
+              const { data: gTbl, error: gErr } = await sb
+                .from('generus_2027')
+                .select('*')
+                .order('nama', { ascending: true })
+                .range(from, from + pageSize - 1);
+              if (gErr) {
+                console.warn('Fallback generus_2027 gagal:', gErr);
+                break;
+              }
+              if (!Array.isArray(gTbl) || gTbl.length === 0) break;
+              allRows = allRows.concat(gTbl);
+              if (gTbl.length < pageSize) break;
+              from += pageSize;
+            }
+            if (allRows.length > 0) {
+              state.generus = allRows.map(g => ({
                 id: g.id,
                 desa: g.desa_nama || g.desa || '',
                 kelompok: g.kelompok_nama || g.kelompok || '',
