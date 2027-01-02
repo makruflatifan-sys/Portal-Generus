@@ -78,6 +78,72 @@
       #rapor-print-card { position: fixed !important; left: 50% !important; top: 24px !important; transform: translateX(-50%) !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; width: 400px !important; }
       .no-print { display: none !important; }
     }
+
+    /* === MOODY SOLID PALETTE OVERRIDE === */
+    :root {
+      --moody-deep: #012626;
+      --moody-dark: #093631;
+      --moody-mid: #1B5953;
+      --moody-accent: #367368;
+      --moody-light: #CED1C8;
+    }
+    html, body {
+      background-color: var(--moody-light) !important;
+      color: var(--moody-deep) !important;
+    }
+    header {
+      background-color: var(--moody-dark) !important;
+      border-bottom-color: var(--moody-mid) !important;
+      color: #ffffff !important;
+    }
+    header h1, header p, header select, header button {
+      color: var(--moody-light) !important;
+    }
+    header .bg-white {
+      background-color: var(--moody-mid) !important;
+      border-color: var(--moody-accent) !important;
+      color: #ffffff !important;
+    }
+    aside > div {
+      background-color: var(--moody-deep) !important;
+      border-color: var(--moody-mid) !important;
+    }
+    .nav-item.active {
+      background-color: var(--moody-accent) !important;
+      color: #ffffff !important;
+    }
+    .card {
+      background-color: #DCE0D6 !important;
+      border-color: var(--moody-accent) !important;
+      color: var(--moody-deep) !important;
+    }
+    .card input:not([type="checkbox"]):not([type="radio"]),
+    .card select,
+    .card textarea {
+      background-color: var(--moody-mid) !important;
+      border-color: var(--moody-dark) !important;
+      color: #ffffff !important;
+    }
+    .card input::placeholder,
+    .card textarea::placeholder {
+      color: #CED1C8 !important;
+    }
+    .card select option {
+      background-color: var(--moody-dark);
+      color: #ffffff;
+    }
+    .btn-att:not([class*="selected-"]) {
+      background-color: var(--moody-light) !important;
+      border-color: var(--moody-accent) !important;
+      color: var(--moody-deep) !important;
+    }
+    #modal-card, #rapor-print-card {
+      background-color: #DCE0D6 !important;
+      border-color: var(--moody-accent) !important;
+    }
+    .bg-white {
+      background-color: #DCE0D6;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -2064,6 +2130,7 @@
                 <td class="py-1.5 text-center font-bold text-teal-700">${km.m1PctA}%</td>
                 <td class="py-1.5 text-center font-bold text-blue-700">${km.m2Pct}%</td>
                 <td class="py-1.5 text-center font-bold text-teal-900">${km.k29Pct}%</td>
+                <td class="py-1.5 text-center font-bold text-amber-700">${km.ekstraPct}%</td>
               </tr>`;
             }).join('');
             return `
@@ -2074,7 +2141,7 @@
                 </div>
                 <table class="w-full text-xs">
                   <thead class="text-[10px] uppercase text-slate-400">
-                    <tr><th class="text-left pb-1">Kelas</th><th class="pb-1">Jml</th><th class="pb-1">Hadir</th><th class="pb-1">1&2</th><th class="pb-1">Mat.1</th><th class="pb-1">Mat.2</th><th class="pb-1">29K</th></tr>
+                    <tr><th class="text-left pb-1">Kelas</th><th class="pb-1">Jml</th><th class="pb-1">Hadir</th><th class="pb-1">1&2</th><th class="pb-1">Mat.1</th><th class="pb-1">Mat.2</th><th class="pb-1">29K</th><th class="pb-1">Ekstra</th></tr>
                   </thead>
                   <tbody>${klsRows}</tbody>
                 </table>
