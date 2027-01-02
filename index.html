@@ -766,7 +766,7 @@
         const existing = byDate[g.id];
         if (existing) {
           state.draftSession[g.id] = {
-            hadir_status: existing.hadir_status || 'H',
+            hadir_status: existing.hadir_status || 'A',
             m1_kategori: existing.m1_kategori || 'BTA',
             m1_materi: existing.m1_materi || '',
             m1_nilai: existing.m1_nilai || 'A',
@@ -785,7 +785,7 @@
         } else {
           const opts = getKurikulumOptionsForKelas(g.kelas, 'BTA');
           state.draftSession[g.id] = {
-            hadir_status: 'H',
+            hadir_status: 'A',
             m1_kategori: 'BTA',
             m1_materi: opts[0] || 'Sesuai jadwal',
             m1_nilai: 'B',
@@ -1412,7 +1412,7 @@
       const locked = !!state.locks[datePeriode];
       const myList = state.generus.filter(g => g.kelompok === u.kelompok && (!u.desa || g.desa === u.desa));
       const filtered = state.jenjangFilter === 'ALL' ? myList : myList.filter(g => g.jenjang === state.jenjangFilter);
-      const getD = g => state.draftSession[g.id] || { hadir_status: 'H', m1_kategori: 'BTA', m1_materi: '', m1_nilai: 'B', remidi_aktif: false, remidi_catatan: '', m2_checked: false, k29_checked: false, ekstra_checked: false };
+      const getD = g => state.draftSession[g.id] || { hadir_status: 'A', m1_kategori: 'BTA', m1_materi: '', m1_nilai: 'B', remidi_aktif: false, remidi_catatan: '', m2_checked: false, k29_checked: false, ekstra_checked: false };
 
       const hadirCount = myList.filter(g => getD(g).hadir_status === 'H').length;
       const aCount = myList.filter(g => getD(g).m1_nilai === 'A').length;
@@ -2444,11 +2444,8 @@
           status: 'Baru'
         };
         try {
-          let { error } = await sb.from('catatan_guru_2027').insert(row);
-          if (error) {
-            const res2 = await sb.from('catatan_guru').insert(row);
-            if (res2.error) throw res2.error;
-          }
+          const { error } = await sb.from('catatan_guru_2027').insert(row);
+          if (error) throw error;
           showToast('Semua isi catatan berhasil dikirim!', 'success');
           await loadPortalData(false);
         } catch (err) {
