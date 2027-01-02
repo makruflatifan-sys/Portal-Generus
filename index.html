@@ -79,7 +79,7 @@
       .no-print { display: none !important; }
     }
 
-    /* === MOODY SOLID PALETTE OVERRIDE === */
+    /* === MOODY SOLID PALETTE OVERRIDE (Lebih Solid & Hemat Baterai) === */
     :root {
       --moody-deep: #012626;
       --moody-dark: #093631;
@@ -88,8 +88,11 @@
       --moody-light: #CED1C8;
     }
     html, body {
-      background-color: var(--moody-light) !important;
+      background-color: #B4BCB0 !important;
       color: var(--moody-deep) !important;
+    }
+    #login-view {
+      background-color: #B4BCB0 !important;
     }
     header {
       background-color: var(--moody-dark) !important;
@@ -113,9 +116,15 @@
       color: #ffffff !important;
     }
     .card {
-      background-color: #DCE0D6 !important;
-      border-color: var(--moody-accent) !important;
+      background-color: #C7CEC4 !important;
+      border-color: var(--moody-mid) !important;
       color: var(--moody-deep) !important;
+    }
+    .bg-white {
+      background-color: #C7CEC4 !important;
+    }
+    .bg-slate-50, .bg-slatebrand-50 {
+      background-color: #B9C2B6 !important;
     }
     .card input:not([type="checkbox"]):not([type="radio"]),
     .card select,
@@ -141,9 +150,7 @@
       background-color: #DCE0D6 !important;
       border-color: var(--moody-accent) !important;
     }
-    .bg-white {
-      background-color: #DCE0D6;
-    }
+
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -175,15 +182,16 @@
   <!-- ================= HALAMAN LOGIN ================= -->
   <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-[#EEF3F7]">
     <div class="w-full max-w-[390px]">
-      <div class="rounded-[34px] bg-[#072128] text-white px-7 pt-7 pb-9 shadow-[0_24px_60px_rgba(7,33,40,0.28)] flex flex-col items-center">
+      <div class="min-h-[620px] rounded-[34px] bg-[#012626] text-white px-7 pt-7 pb-8 shadow-[0_24px_60px_rgba(1,38,38,0.38)] flex flex-col items-center justify-between">
+        <div class="w-full flex flex-col items-center">
         <!-- Teks @2027 di kanan atas -->
-        <div class="w-full flex justify-end mb-8">
+        <div class="w-full flex justify-end mb-10">
           <span class="text-[12px] font-bold tracking-wider text-white/95">@2027</span>
         </div>
 
-        <!-- Logo bulat dengan ring emas/oranye -->
-        <div class="mb-7 flex h-[84px] w-[84px] items-center justify-center rounded-full border-[2.5px] border-[#F0B45B] p-2">
-          <svg viewBox="0 0 100 100" class="h-14 w-14" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
+        <!-- Logo tanpa lingkaran kuning/emas -->
+        <div class="mb-8 flex h-[84px] w-[84px] items-center justify-center p-2">
+          <svg viewBox="0 0 100 100" class="h-16 w-16" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
             <circle cx="50" cy="50" r="41" />
             <line x1="21" y1="79" x2="62" y2="11" />
             <line x1="21" y1="79" x2="80" y2="23" />
@@ -223,8 +231,10 @@
           </p>
         </div>
 
+        </div>
+
         <!-- 3 titik warna di bawah tengah -->
-        <div class="flex items-center justify-center gap-3 pt-2">
+        <div class="flex items-center justify-center gap-3 pt-4 mt-auto">
           <span class="h-3.5 w-3.5 rounded-full bg-[#EF5B44]"></span>
           <span class="h-3.5 w-3.5 rounded-full bg-[#F5CB4B]"></span>
           <span class="h-3.5 w-3.5 rounded-full bg-[#64C481]"></span>
@@ -477,6 +487,7 @@
       period: '2027-01',
       searchQuery: '',
       desaFilter: 'ALL',
+      kelompokFilter: 'ALL',
       jenjangFilter: 'ALL',
       dashSort: 'rekap',
       guruTab: 'presensi',
@@ -774,7 +785,19 @@
           }
         }
         state.sesi = data?.sesi || data?.sesi_harian || data?.sesi_harian_2027 || [];
-        state.notes = (data?.catatan || data?.catatan_guru || data?.catatan_guru_2027 || []).map(c => ({
+        let rawNotes = data?.catatan || data?.catatan_guru || data?.catatan_guru_2027 || [];
+        if (!rawNotes.length) {
+          try {
+            const { data: cTbl, error: cErr } = await sb
+              .from('catatan_guru_2027')
+              .select('*')
+              .order('created_at', { ascending: false });
+            if (!cErr && Array.isArray(cTbl)) rawNotes = cTbl;
+          } catch (e) {
+            console.warn('Fallback catatan_guru_2027 gagal:', e);
+          }
+        }
+        state.notes = rawNotes.map(c => ({
           id: c.id,
           date: c.tanggal || c.created_at?.slice(0, 10) || '-',
           desa: c.desa_nama || c.desa || '',
@@ -874,6 +897,7 @@
       if (state.user.role === 'DESA') list = list.filter(g => g.desa === state.user.desa);
       if (state.user.role === 'KELOMPOK') list = list.filter(g => g.kelompok === state.user.kelompok && (!state.user.desa || g.desa === state.user.desa));
       if (state.desaFilter !== 'ALL' && state.user.role === 'PPG') list = list.filter(g => g.desa === state.desaFilter);
+      if (state.kelompokFilter !== 'ALL' && state.user.role !== 'KELOMPOK') list = list.filter(g => g.kelompok === state.kelompokFilter);
       if (state.jenjangFilter !== 'ALL') list = list.filter(g => g.jenjang === state.jenjangFilter);
       if (state.searchQuery.trim()) {
         const q = state.searchQuery.trim().toLowerCase();
@@ -1098,7 +1122,8 @@
             { id: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard Utama' },
             { id: 'rekap', icon: 'building-2', label: 'Rekap' },
             { id: 'jenjang', icon: 'layers', label: 'Capaian per Jenjang' },
-            { id: 'generus', icon: 'users', label: 'Data & Approval', badge: badgeHtml },
+            { id: 'generus', icon: 'users', label: 'Data Generus' },
+            { id: 'approval', icon: 'user-check', label: 'Approval Pengajuan', badge: badgeHtml },
             { id: 'catatan', icon: 'inbox', label: 'Catatan' }
           ];
 
@@ -1223,6 +1248,7 @@
       else if (v === 'rekap') renderRekap(main);
       else if (v === 'jenjang') renderJenjang(main);
       else if (v === 'generus') renderGenerus(main);
+      else if (v === 'approval') renderApproval(main);
       else if (v === 'catatan') renderCatatan(main);
       else if (v === 'pengaturan') renderPengaturan(main);
       lucide.createIcons();
@@ -2158,34 +2184,30 @@
     function renderGenerus(main) {
       const u = state.user;
       const scoped = getScopedGenerus();
-      const pendingList = state.pengajuan.filter(p => p.status === 'PENDING');
-
-      const approvalBox = (u.role === 'PPG' && pendingList.length)
-        ? `<div class="card p-4 bg-amber-50 border-amber-200 space-y-2.5">
-            <h3 class="text-sm font-extrabold text-amber-900">Antrean Persetujuan (Tambah / Nonaktif Generus)</h3>
-            ${pendingList.map(p => `
-              <div class="rounded-xl bg-white p-3 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div>
-                  <span class="font-extrabold text-slatebrand-900">${escapeHtml(p.tipe_pengajuan)}</span> · ${escapeHtml(p.kelompok_asal || '')}
-                  <div class="text-slate-600">${escapeHtml(p.data_baru?.nama || '-')} (${escapeHtml(p.data_baru?.jenjang || '-')} / ${escapeHtml(p.data_baru?.kelas || '-')})</div>
-                  ${p.alasan ? `<div class="text-[11px] text-slate-500">Alasan: ${escapeHtml(p.alasan)}</div>` : ''}
-                </div>
-                <div class="flex gap-2">
-                  <button onclick="resolvePengajuan('${p.id}', 'DISETUJUI')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Setujui</button>
-                  <button onclick="resolvePengajuan('${p.id}', 'DITOLAK')" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">Tolak</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>` : '';
+      const kelOptions = KELOMPOK_LIST.filter(k =>
+        u.role === 'DESA' ? k.desa === u.desa : (state.desaFilter === 'ALL' || k.desa === state.desaFilter)
+      );
 
       main.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-extrabold text-slatebrand-900">Data Generus (${scoped.length})</h2>
-            <p class="text-xs text-slatebrand-600"><b>Edit Nama/Kelas langsung tersimpan</b> tanpa approval. <b>Tambah & Nonaktifkan</b> perlu approval Bid. Kurikulum Wontim One.</p>
+            <p class="text-xs text-slatebrand-600"><b>Edit Nama/Kelas langsung tersimpan</b> tanpa approval. <b>Tambah & Nonaktifkan</b> diajukan ke menu <b>Approval Pengajuan</b>.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <select id="gen-jenjang-filter" class="rounded-xl bg-white border border-slatebrand-100 px-3 py-2 text-xs font-semibold text-slatebrand-900 shadow-sm outline-none">
+            ${u.role === 'PPG' ? `
+              <select id="gen-desa-filter" class="rounded-xl border border-slatebrand-100 px-3 py-2 text-xs font-semibold shadow-sm outline-none">
+                <option value="ALL">Semua Desa (5)</option>
+                ${DESA_LIST.map(d => `<option value="${escapeHtml(d)}" ${state.desaFilter === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
+              </select>
+            ` : ''}
+            ${u.role !== 'KELOMPOK' ? `
+              <select id="gen-kelompok-filter" class="rounded-xl border border-slatebrand-100 px-3 py-2 text-xs font-semibold shadow-sm outline-none">
+                <option value="ALL">Semua Kelompok</option>
+                ${kelOptions.map(k => `<option value="${escapeHtml(k.nama)}" ${state.kelompokFilter === k.nama ? 'selected' : ''}>${escapeHtml(k.nama)}</option>`).join('')}
+              </select>
+            ` : ''}
+            <select id="gen-jenjang-filter" class="rounded-xl border border-slatebrand-100 px-3 py-2 text-xs font-semibold shadow-sm outline-none">
               <option value="ALL">Semua Jenjang</option>
               ${JENJANG_LIST.map(j => `<option value="${j}" ${state.jenjangFilter === j ? 'selected' : ''}>${j}</option>`).join('')}
             </select>
@@ -2201,7 +2223,6 @@
           </div>
         </div>
 
-        ${approvalBox}
 
         <div class="card overflow-hidden">
           <div class="overflow-x-auto">
@@ -2230,10 +2251,67 @@
           </div>
         </div>
       `;
+      document.getElementById('gen-desa-filter')?.addEventListener('change', e => {
+        state.desaFilter = e.target.value;
+        state.kelompokFilter = 'ALL';
+        renderView();
+      });
+      document.getElementById('gen-kelompok-filter')?.addEventListener('change', e => {
+        state.kelompokFilter = e.target.value;
+        renderView();
+      });
       document.getElementById('gen-jenjang-filter')?.addEventListener('change', e => {
         state.jenjangFilter = e.target.value;
         renderView();
       });
+    }
+
+    function renderApproval(main) {
+      const pendingList = state.pengajuan.filter(p => p.status === 'PENDING');
+      const historyList = state.pengajuan.filter(p => p.status !== 'PENDING');
+
+      main.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slatebrand-900">Approval Pengajuan Generus</h2>
+            <p class="text-xs text-slatebrand-600">Daftar khusus pengajuan <b>Tambah</b> dan <b>Nonaktifkan</b> generus dari Guru Kelompok (terpisah dari Data Generus keseluruhan).</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold">${pendingList.length} Menunggu</span>
+        </div>
+
+        <div class="card p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-slatebrand-900">Antrean Menunggu Persetujuan</h3>
+          ${pendingList.length ? pendingList.map(p => `
+            <div class="rounded-xl p-3.5 border border-amber-700/40 bg-[#B9C2B6] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.tipe_pengajuan === 'TAMBAH' ? 'bg-teal-800 text-white' : 'bg-rose-700 text-white'}">${escapeHtml(p.tipe_pengajuan)}</span>
+                  <span class="font-extrabold text-slatebrand-900">${escapeHtml(p.kelompok_asal || '-')}</span>
+                  <span class="text-[11px] text-slatebrand-700">Desa ${escapeHtml(p.desa_asal || '-')}</span>
+                </div>
+                <div class="font-bold text-slatebrand-900">${escapeHtml(p.data_baru?.nama || '-')} <span class="font-normal text-slatebrand-700">(${escapeHtml(p.data_baru?.jenjang || '-')} / ${escapeHtml(p.data_baru?.kelas || '-')})</span></div>
+                ${p.alasan ? `<div class="text-[11px] text-slatebrand-700">Alasan: ${escapeHtml(p.alasan)}</div>` : ''}
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button onclick="resolvePengajuan('${p.id}', 'DISETUJUI')" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold">Setujui</button>
+                <button onclick="resolvePengajuan('${p.id}', 'DITOLAK')" class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold">Tolak</button>
+              </div>
+            </div>
+          `).join('') : `<div class="p-6 text-center text-xs font-semibold text-slatebrand-700">Belum ada pengajuan tambah/nonaktif generus yang menunggu persetujuan.</div>`}
+        </div>
+
+        <div class="card p-4 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slatebrand-900">Riwayat Keputusan (${historyList.length})</h3>
+          ${historyList.length ? historyList.slice(0, 30).map(p => `
+            <div class="rounded-xl p-3 border border-slatebrand-700/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold">${escapeHtml(p.tipe_pengajuan)}</span> · ${escapeHtml(p.data_baru?.nama || '-')} <span class="text-slatebrand-700">(${escapeHtml(p.kelompok_asal || '-')})</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'DISETUJUI' ? 'bg-emerald-700 text-white' : 'bg-rose-700 text-white'}">${escapeHtml(p.status)}</span>
+            </div>
+          `).join('') : `<div class="p-4 text-center text-xs text-slatebrand-700">Belum ada riwayat keputusan approval.</div>`}
+        </div>
+      `;
     }
 
     function openEditDirectModal() {
