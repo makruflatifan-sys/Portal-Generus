@@ -109,14 +109,14 @@
   <!-- ================= HALAMAN LOGIN ================= -->
   <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-[#EEF3F7]">
     <div class="w-full max-w-[390px]">
-      <div class="rounded-[34px] bg-[#072128] text-white px-7 pt-6 pb-8 shadow-[0_24px_60px_rgba(7,33,40,0.28)] flex flex-col items-center">
-        <!-- Badge EDISI 2027 di kanan atas -->
-        <div class="w-full flex justify-end mb-2">
-          <span class="rounded-full bg-[#F8FAFC] border-[1.5px] border-[#F0B45B] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#072128] uppercase">EDISI 2027</span>
+      <div class="rounded-[34px] bg-[#072128] text-white px-7 pt-7 pb-9 shadow-[0_24px_60px_rgba(7,33,40,0.28)] flex flex-col items-center">
+        <!-- Teks @2027 di kanan atas -->
+        <div class="w-full flex justify-end mb-8">
+          <span class="text-[12px] font-bold tracking-wider text-white/95">@2027</span>
         </div>
 
         <!-- Logo bulat dengan ring emas/oranye -->
-        <div class="mb-6 flex h-[88px] w-[88px] items-center justify-center rounded-full border-[2.5px] border-[#F0B45B] p-2">
+        <div class="mb-7 flex h-[84px] w-[84px] items-center justify-center rounded-full border-[2.5px] border-[#F0B45B] p-2">
           <svg viewBox="0 0 100 100" class="h-14 w-14" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Portal Generus">
             <circle cx="50" cy="50" r="41" />
             <line x1="21" y1="79" x2="62" y2="11" />
@@ -126,14 +126,14 @@
         </div>
 
         <!-- Judul & Subjudul -->
-        <div class="text-center mb-7">
+        <div class="text-center mb-8">
           <h1 class="text-[28px] font-extrabold tracking-tight text-white leading-tight">PORTAL GENERUS</h1>
           <p class="text-[14px] text-[#E2E8F0] mt-2 leading-snug">Sistem Evaluasi dan Pemantauan Generus</p>
           <p class="text-[16px] font-extrabold text-[#F0B45B] mt-1">Wontim One</p>
         </div>
 
-        <!-- Input PIN 6 digit -->
-        <form id="login-form" class="w-full mb-5">
+        <!-- Input PIN 6 digit (kapsul putih) -->
+        <form id="login-form" class="w-full mb-6">
           <div>
             <input
               id="pin-input"
@@ -142,33 +142,23 @@
               maxlength="6"
               autocomplete="off"
               placeholder="••••••"
-              class="pin-dot w-full rounded-[22px] bg-[#F8F9FA] text-[#072128] text-center text-[26px] font-extrabold py-3.5 px-4 outline-none ring-2 ring-transparent focus:ring-[#F0B45B] transition placeholder:text-[#072128]/35"
+              class="pin-dot w-full rounded-full bg-[#F8F9FA] text-[#072128] text-center text-[26px] font-extrabold py-3.5 px-4 outline-none ring-2 ring-transparent focus:ring-[#F0B45B] transition placeholder:text-[#072128]/35"
             />
             <p id="login-status" class="text-xs text-teal-200 mt-2 text-center hidden">Memverifikasi...</p>
             <p id="login-error" class="text-xs text-rose-300 mt-2 text-center hidden"></p>
           </div>
         </form>
 
-        <!-- Kotak informasi hijau tua -->
-        <div class="w-full rounded-[22px] bg-[#0E434D] px-5 py-5 text-center mb-7">
+        <!-- Teks informasi langsung tanpa kotak -->
+        <div class="text-center mb-10">
           <p class="text-[13px] text-[#E6F4F6] leading-relaxed">
             Gunakan PIN 6 angka resmi dari<br />
-            <b class="text-[#F0B45B] font-bold">Bid. Kurikulum Wontim One.</b><br />
-            Koneksi aman dan terverifikasi.
-          </p>
-        </div>
-
-        <!-- Kutipan hadits -->
-        <div class="text-center px-3 mb-8">
-          <p class="text-[13px] italic text-[#F8F4DF] leading-relaxed">
-            "Sebaik-baiknya kalian adalah<br />
-            orang yang belajar Al-Quran<br />
-            dan mengajarkannya"
+            <b class="text-[#F0B45B] font-bold">Bid. Kurikulum Wontim One.</b>
           </p>
         </div>
 
         <!-- 3 titik warna di bawah tengah -->
-        <div class="flex items-center justify-center gap-3">
+        <div class="flex items-center justify-center gap-3 pt-2">
           <span class="h-3.5 w-3.5 rounded-full bg-[#EF5B44]"></span>
           <span class="h-3.5 w-3.5 rounded-full bg-[#F5CB4B]"></span>
           <span class="h-3.5 w-3.5 rounded-full bg-[#64C481]"></span>
@@ -1035,12 +1025,12 @@
             { id: 'input', icon: 'check-square', label: 'Presensi & Nilai' },
             { id: 'dashboard', icon: 'layout-dashboard', label: 'Ringkasan Kelompok' },
             { id: 'generus', icon: 'users', label: 'Data Generus' },
-            { id: 'rekap', icon: 'table', label: 'Rekap & Rapor' },
+            { id: 'rekap', icon: 'table', label: 'Rekap' },
             { id: 'catatan', icon: 'message-square-text', label: 'Catatan' }
           ]
         : [
             { id: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard Utama' },
-            { id: 'rekap', icon: 'building-2', label: u.role === 'PPG' ? 'Rekap 5 Desa & 41 Kel.' : 'Rekap Kelompok Desa' },
+            { id: 'rekap', icon: 'building-2', label: 'Rekap' },
             { id: 'jenjang', icon: 'layers', label: 'Capaian per Jenjang' },
             { id: 'generus', icon: 'users', label: 'Data & Approval', badge: badgeHtml },
             { id: 'catatan', icon: 'inbox', label: 'Catatan' }
@@ -1281,14 +1271,7 @@
                 <h3 class="text-sm font-bold text-slatebrand-900">${u.role === 'PPG' ? (state.desaFilter === 'ALL' ? 'Perbandingan Berperingkat per Desa' : 'Perbandingan Berperingkat per Kelompok') : 'Perbandingan Berperingkat per Kelompok'}</h3>
                 <p class="text-[11px] text-slate-500">Periode ${state.period}</p>
               </div>
-              <select id="dash-sort-select" class="rounded-xl bg-slatebrand-50 border border-slatebrand-100 px-2.5 py-1.5 text-[11px] font-bold text-slatebrand-900 outline-none">
-                <option value="rekap" ${state.dashSort === 'rekap' ? 'selected' : ''}>Urut: Rekap Materi 1&2</option>
-                <option value="att" ${state.dashSort === 'att' ? 'selected' : ''}>Urut: Kehadiran</option>
-                <option value="m1" ${state.dashSort === 'm1' ? 'selected' : ''}>Urut: Materi 1</option>
-                <option value="m2" ${state.dashSort === 'm2' ? 'selected' : ''}>Urut: Materi 2</option>
-                <option value="k29" ${state.dashSort === 'k29' ? 'selected' : ''}>Urut: 29 Karakter</option>
-                <option value="nama" ${state.dashSort === 'nama' ? 'selected' : ''}>Urut: Nama A–Z</option>
-              </select>
+
             </div>
             <div id="comparison-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
           </div>
@@ -1312,20 +1295,16 @@
                     <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${jm.attPct}%"></div></div>
                   </div>
                   <div>
-                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Rekap Materi</span><span class="font-bold text-slatebrand-900">${jm.rekapTotalPct}%</span></div>
-                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-slatebrand-900 rounded-full" style="width:${jm.rekapTotalPct}%"></div></div>
-                  </div>
-                  <div>
-                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi 1</span><span class="font-bold text-teal-700">${jm.m1PctA}%</span></div>
-                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-teal-600 rounded-full" style="width:${jm.m1PctA}%"></div></div>
-                  </div>
-                  <div>
-                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi 2</span><span class="font-bold text-blue-700">${jm.m2Pct}%</span></div>
-                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${jm.m2Pct}%"></div></div>
+                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Materi (1 & 2)</span><span class="font-bold text-blue-700">${jm.rekapTotalPct}%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${jm.rekapTotalPct}%"></div></div>
                   </div>
                   <div>
                     <div class="flex justify-between mb-0.5"><span class="text-slate-600">29 Karakter</span><span class="font-bold text-teal-800">${jm.k29Pct}%</span></div>
-                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-teal-800 rounded-full" style="width:${jm.k29Pct}%"></div></div>
+                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-teal-700 rounded-full" style="width:${jm.k29Pct}%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span class="text-slate-600">Ekstra & Seni</span><span class="font-bold text-amber-700">${jm.ekstraPct}%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-amber-600 rounded-full" style="width:${jm.ekstraPct}%"></div></div>
                   </div>
                 </div>
                 ${u.role === 'KELOMPOK' ? `
@@ -1399,26 +1378,22 @@
                 Mat 1&2: ${it.rekapTotalPct}%
               </span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
               <div>
                 <div class="flex justify-between mb-0.5"><span class="text-slate-600">Hadir</span><span class="font-bold text-emerald-700">${it.attPct}%</span></div>
-                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${it.attPct}%"></div></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-emerald-600 rounded-full" style="width:${it.attPct}%"></div></div>
               </div>
               <div>
-                <div class="flex justify-between mb-0.5"><span class="text-slate-600">Mat 1&2</span><span class="font-bold text-slatebrand-900">${it.rekapTotalPct}%</span></div>
-                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-slatebrand-900 rounded-full" style="width:${it.rekapTotalPct}%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-0.5"><span class="text-slate-600">Mat.1</span><span class="font-bold text-teal-700">${it.m1PctA}%</span></div>
-                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-teal-600 rounded-full" style="width:${it.m1PctA}%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-0.5"><span class="text-slate-600">Mat.2</span><span class="font-bold text-blue-700">${it.m2Pct}%</span></div>
-                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${it.m2Pct}%"></div></div>
+                <div class="flex justify-between mb-0.5"><span class="text-slate-600">Mat 1&2</span><span class="font-bold text-blue-700">${it.rekapTotalPct}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:${it.rekapTotalPct}%"></div></div>
               </div>
               <div>
                 <div class="flex justify-between mb-0.5"><span class="text-slate-600">29 Kar.</span><span class="font-bold text-teal-900">${it.k29Pct}%</span></div>
-                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-teal-800 rounded-full" style="width:${it.k29Pct}%"></div></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-teal-700 rounded-full" style="width:${it.k29Pct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><span class="text-slate-600">Ekstra</span><span class="font-bold text-amber-700">${it.ekstraPct}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-amber-600 rounded-full" style="width:${it.ekstraPct}%"></div></div>
               </div>
             </div>
           </div>
@@ -2364,28 +2339,25 @@
     // -------------------------------------------------------------------------
     function renderCatatan(main) {
       const u = state.user;
-      main.innerHTML = `
-        <div>
-          <h2 class="text-lg font-extrabold text-slatebrand-900">Catatan</h2>
-          <p class="text-xs text-slatebrand-600">Meliputi catatan umum (Bid. Kurikulum Wontim One / Desa), <b>Sarpras & Pendanaan</b>, serta <b>Bimbingan & Konseling</b> (opsional).</p>
-        </div>
+      const isAdmin = u.role === 'PPG' || u.role === 'DESA';
 
-        <form id="note-form" class="card p-5 space-y-3">
+      const formGuruHtml = `
+        <form id="note-form" class="card p-5 space-y-3 bg-white">
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tujuan Catatan Umum</label>
-            <select id="note-tujuan" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold">
-              <option value="Wontim One & Desa">Bid. Kurikulum Wontim One & Desa</option>
-              <option value="Desa">Pengurus Desa Saja</option>
-              <option value="Wontim One">Bid. Kurikulum Wontim One Saja</option>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tujuan Catatan Umum</label>
+            <select id="note-tujuan" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-semibold text-slatebrand-900">
+              <option value="Bid. Kurikulum & Desa">Bid. Kurikulum & Desa</option>
+              <option value="Desa">Desa Saja</option>
+              <option value="Bid. Kurikulum">Bid. Kurikulum Saja</option>
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Catatan Umum Kegiatan (sesuai tujuan di atas)</label>
-            <input id="note-isi" type="text" placeholder="Tulis laporan umum kegiatan kelompok..." class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-400" />
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Catatan Umum Kegiatan (sesuai tujuan di atas)</label>
+            <input id="note-isi" type="text" placeholder="Tulis laporan umum kegiatan kelompok..." class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Sarpras dan Pendanaan (Diterima Kurikulum & Desa)</label>
-            <select id="note-sarpras" onchange="document.getElementById('note-sarpras-detail-wrap').classList.toggle('hidden', this.value !== 'Kurang')" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold">
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Sarpras dan Pendanaan (Diterima Kurikulum & Desa)</label>
+            <select id="note-sarpras" onchange="document.getElementById('note-sarpras-detail-wrap').classList.toggle('hidden', this.value !== 'Kurang')" class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-semibold text-slatebrand-900">
               <option value="Mencukupi">Mencukupi</option>
               <option value="Kurang">Kurang</option>
             </select>
@@ -2396,13 +2368,26 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Bimbingan dan Konseling (Opsional)</label>
-            <input id="note-bk" type="text" placeholder="Catat permasalahan kelompok jika ada (boleh dikosongkan)..." class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-400" />
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Bimbingan dan Konseling (Opsional)</label>
+            <input id="note-bk" type="text" placeholder="Catat permasalahan kelompok jika ada (boleh dikosongkan)..." class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <button type="submit" class="rounded-xl bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-4 py-2 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="send" class="h-3.5 w-3.5"></i> Kirim Catatan
           </button>
         </form>
+      `;
+
+      main.innerHTML = `
+        <div>
+          <h2 class="text-lg font-extrabold text-slatebrand-900">${isAdmin ? 'Kotak Masuk Catatan' : 'Catatan'}</h2>
+          <p class="text-xs text-slatebrand-600">
+            ${isAdmin
+              ? 'Menampilkan catatan masuk dari Guru Kelompok terkait laporan umum, <b>Sarpras & Pendanaan</b>, serta <b>Bimbingan & Konseling</b>.'
+              : 'Kirim catatan umum (Bid. Kurikulum / Desa), <b>Sarpras & Pendanaan</b>, serta <b>Bimbingan & Konseling</b> (opsional).'}
+          </p>
+        </div>
+
+        ${isAdmin ? '' : formGuruHtml}
 
         <div class="space-y-2.5">
           ${(() => {
@@ -2410,12 +2395,12 @@
               if (u.role === 'KELOMPOK') return true;
               const hasSarprasOrBk = (n.sarpras_status === 'Kurang' || (n.sarpras_detail && n.sarpras_detail.trim() !== '') || (n.bk_catatan && n.bk_catatan.trim() !== ''));
               if (hasSarprasOrBk) return true;
-              if (u.role === 'DESA') return n.tujuan !== 'Wontim One';
+              if (u.role === 'DESA') return n.tujuan !== 'Bid. Kurikulum' && n.tujuan !== 'Wontim One';
               if (u.role === 'PPG') return n.tujuan !== 'Desa';
               return true;
             });
             return visibleNotes.length ? visibleNotes.map(n => `
-            <div class="card p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="card p-4 bg-white flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="space-y-1.5 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-xs font-bold text-slatebrand-900">${escapeHtml(n.kelompok)}</span>
@@ -2426,14 +2411,14 @@
                 </div>
                 ${n.sarpras_detail ? `<p class="text-xs text-rose-700"><b>Kekurangan Sarpras:</b> ${escapeHtml(n.sarpras_detail)}</p>` : ''}
                 ${n.isi ? `<p class="text-xs text-slate-700 leading-relaxed"><b>Catatan Umum:</b> ${escapeHtml(n.isi)}</p>` : ''}
-                ${n.bk_catatan ? `<p class="text-xs text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100"><b>Bimbingan & Konseling:</b> ${escapeHtml(n.bk_catatan)}</p>` : ''}
+                ${n.bk_catatan ? `<p class="text-xs text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"><b>Bimbingan & Konseling:</b> ${escapeHtml(n.bk_catatan)}</p>` : ''}
                 <div class="text-[10px] text-slate-400">${escapeHtml(n.date)} · Oleh ${escapeHtml(n.pengirim)}</div>
               </div>
-              ${u.role !== 'KELOMPOK' && n.status === 'Baru' ? `
-                <button data-mark-read="${n.id}" class="shrink-0 rounded-lg bg-slatebrand-50 hover:bg-slatebrand-100 text-slatebrand-900 px-2.5 py-1.5 text-[11px] font-bold">Tandai Dibaca</button>
+              ${isAdmin && n.status === 'Baru' ? `
+                <button data-mark-read="${n.id}" class="shrink-0 rounded-lg bg-slatebrand-900 hover:bg-slatebrand-800 text-white px-3 py-1.5 text-[11px] font-bold">Tandai Dibaca</button>
               ` : ''}
             </div>
-          `).join('') : `<div class="card p-8 text-center text-xs text-slate-500">Belum ada catatan untuk peran Anda.</div>`;
+          `).join('') : `<div class="card p-8 bg-white text-center text-xs text-slate-500">Belum ada catatan untuk peran Anda.</div>`;
           })()}
         </div>
       `;
